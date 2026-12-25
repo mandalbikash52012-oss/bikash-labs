@@ -67,6 +67,31 @@
   @keyframes aiBlink { 0%,80%,100% { opacity:.25; transform: translateY(0); } 40% { opacity:1; transform: translateY(-2px); } }
   .ai-typing-dot { display:inline-block; width:6px; height:6px; border-radius:9999px; background:#10b981; animation: aiBlink 1.2s ease-in-out infinite; }
   #aiChatMessages { scrollbar-width:thin; scrollbar-color:#a1a1aa transparent; }
+  /* Executive gradient theme: indigo/violet -> cyan -> emerald */
+  body { background-image: radial-gradient(640px 420px at 8% 0%, rgba(99,102,241,.13), transparent 62%), radial-gradient(720px 460px at 92% 18%, rgba(34,211,238,.11), transparent 62%), radial-gradient(820px 560px at 50% 108%, rgba(52,211,153,.11), transparent 62%); background-attachment: fixed; }
+  html.dark body { background-image: radial-gradient(640px 420px at 8% 0%, rgba(99,102,241,.22), transparent 62%), radial-gradient(720px 460px at 92% 18%, rgba(34,211,238,.16), transparent 62%), radial-gradient(820px 560px at 50% 108%, rgba(52,211,153,.18), transparent 62%); }
+  .gradient-text { background: linear-gradient(92deg,#4f46e5 0%,#0284c7 48%,#059669 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .gradient-text-hero { background: linear-gradient(92deg,#a5b4fc 0%,#67e8f9 48%,#6ee7b7 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero-gradient { background: linear-gradient(120deg,#17121f 0%,#1e1b4b 38%,#083344 68%,#022c22 100%); }
+  .btn-gradient { background-image: linear-gradient(92deg,#4f46e5 0%,#0891b2 50%,#059669 100%); box-shadow: 0 10px 28px rgba(79,70,229,.35); }
+  .btn-gradient:hover { filter: brightness(1.12); }
+  .bg-emerald-600 { background-image: linear-gradient(92deg,#4f46e5 0%,#0891b2 52%,#059669 100%); }
+  .tab-btn.tab-active, .dark .tab-btn.tab-active { background-image: linear-gradient(92deg,#4f46e5 0%,#0891b2 52%,#059669 100%); color:#fff; }
+  .hover-lift { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+  .hover-lift:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(79,70,229,.18); }
+  .arch-stage { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background-color .18s ease; }
+  .arch-stage:hover { transform: translateY(-2px); }
+  .arch-stage:focus-visible { outline: 3px solid rgba(34,211,238,.55); outline-offset: 2px; }
+  .arch-stage.active { border-color:#06b6d4; background-image: linear-gradient(135deg,rgba(79,70,229,.14),rgba(34,211,238,.12),rgba(52,211,153,.14)); box-shadow: 0 10px 26px rgba(79,70,229,.22); }
+  .skill-filter-btn { transition: all .18s ease; }
+  .skill-filter-btn.skill-filter-active { background-image: linear-gradient(92deg,#4f46e5 0%,#0891b2 52%,#059669 100%); color:#fff; border-color:transparent; box-shadow: 0 8px 22px rgba(79,70,229,.28); }
+  @keyframes livePulse { 0% { transform: scale(1); opacity:.75; } 80%,100% { transform: scale(2.4); opacity:0; } }
+  .live-ping { animation: livePulse 1.6s cubic-bezier(0,0,.2,1) infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .ai-panel, .ai-typing-dot, .live-ping, .toast { animation: none !important; }
+    .hover-lift, .arch-stage, .tab-btn, .skill-filter-btn { transition: none !important; }
+    .hover-lift:hover, .arch-stage:hover { transform: none !important; }
+  }
 </style>
 </head>
 
@@ -77,7 +102,7 @@
   <div class="max-w-6xl mx-auto px-4 sm:px-6">
     <div class="flex items-center justify-between gap-3 h-16">
       <button type="button" onclick="showTab('overview')" class="flex items-center gap-3 text-left shrink-0" aria-label="Bikash Labs — Overview">
-        <span class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-mono font-700 font-bold text-sm tracking-tight">BL</span>
+        <span class="w-10 h-10 rounded-xl btn-gradient text-white flex items-center justify-center font-mono font-700 font-bold text-sm tracking-tight shadow-lg shadow-indigo-500/30">BL</span>
         <span class="leading-tight">
           <span class="block font-extrabold tracking-tight text-[15px] sm:text-base">Bikash Labs</span>
           <span class="hidden sm:block text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">Applied AI · Cloud / DevOps</span>
@@ -112,15 +137,22 @@
 <!-- ================= 1. OVERVIEW ================= -->
 <section id="tab-overview" role="tabpanel">
   <!-- Hero -->
-  <div class="rounded-3xl border border-zinc-800 bg-zinc-900 dark:bg-zinc-900 text-white overflow-hidden">
-    <div class="p-6 sm:p-10 lg:p-12">
+  <div class="hero-gradient relative rounded-3xl border border-indigo-500/30 text-white overflow-hidden shadow-2xl shadow-indigo-900/20">
+    <div aria-hidden="true" class="pointer-events-none absolute -top-24 -right-16 w-72 h-72 rounded-full bg-cyan-500/25 blur-3xl"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute -bottom-28 -left-16 w-72 h-72 rounded-full bg-indigo-500/25 blur-3xl"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute top-1/3 left-1/3 w-56 h-56 rounded-full bg-emerald-500/20 blur-3xl"></div>
+    <div class="relative p-6 sm:p-10 lg:p-12">
       <div class="flex flex-wrap items-center gap-2 mb-5">
+        <span class="inline-flex items-center gap-2 text-[11px] font-bold tracking-wide bg-cyan-400/10 text-cyan-100 border border-cyan-300/40 px-3 py-1 rounded-full">
+          <span class="relative flex h-2 w-2 shrink-0"><span class="live-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-300"></span></span>
+          Open for Cloud/DevOps &amp; Applied AI Roles
+        </span>
         <span class="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-widest uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-full">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Production-ready engineering
         </span>
         <span class="text-[11px] font-mono text-zinc-400">v2.0.0 platform</span>
       </div>
-      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight">Bikash Labs</h1>
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight"><span class="gradient-text-hero">Bikash Labs</span></h1>
       <p class="mt-3 text-base sm:text-lg text-zinc-300 max-w-2xl leading-relaxed">
         Applied AI, Cloud &amp; DevOps Engineering — Building and deploying reliable, production-ready software.
       </p>
@@ -128,12 +160,12 @@
         <span class="text-zinc-200 font-semibold">Bikash Mandal</span> · Applied AI &amp; Cloud/DevOps Engineer
       </p>
       <div class="mt-8 flex flex-wrap gap-3">
-        <button type="button" onclick="showTab('projects')" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-5 py-3 rounded-xl text-sm transition">
+        <button type="button" onclick="showTab('projects')" class="hover-lift btn-gradient inline-flex items-center gap-2 hover:bg-emerald-500 text-white font-semibold px-5 py-3 rounded-xl text-sm transition">
           Explore Projects
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
         </button>
-        <button type="button" onclick="showTab('services')" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold px-5 py-3 rounded-xl text-sm transition">View Services</button>
-        <button type="button" onclick="showTab('vault')" class="inline-flex items-center gap-2 bg-white text-zinc-900 hover:bg-zinc-200 font-semibold px-5 py-3 rounded-xl text-sm transition">
+        <button type="button" onclick="showTab('services')" class="hover-lift inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold px-5 py-3 rounded-xl text-sm transition">View Services</button>
+        <button type="button" onclick="showTab('vault')" class="hover-lift inline-flex items-center gap-2 bg-white text-zinc-900 hover:bg-zinc-200 font-semibold px-5 py-3 rounded-xl text-sm transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
           Bikash Vault
         </button>
@@ -148,64 +180,172 @@
 
   <!-- Metric cards -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5">
+    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 hover-lift">
       <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M10 3v6L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9V3M7 15h10"/></svg>
       </div>
-      <p class="text-3xl font-black tracking-tight">176</p>
+      <p class="text-3xl font-black tracking-tight gradient-text">176</p>
       <p class="font-semibold text-sm mt-1">Automated Tests</p>
       <p class="text-[13px] text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">Unit, integration and API coverage guarding every release.</p>
     </div>
-    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5">
+    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 hover-lift">
       <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m12 3 9 5-9 5-9-5 9-5Zm-7 8.5V16c0 1.7 3.1 3 7 3s7-1.3 7-3v-4.5M3 13l9 5 9-5"/></svg>
       </div>
-      <p class="text-3xl font-black tracking-tight">v2.0.0</p>
+      <p class="text-3xl font-black tracking-tight gradient-text">v2.0.0</p>
       <p class="font-semibold text-sm mt-1">Platform Ready</p>
       <p class="text-[13px] text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">CloudTaskOps v2 — observability, infra-as-code and hardened APIs.</p>
     </div>
-    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5">
+    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 hover-lift">
       <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6l-7-3Zm-3 8 2 2 4-4.5"/></svg>
       </div>
-      <p class="text-3xl font-black tracking-tight">Clean</p>
+      <p class="text-3xl font-black tracking-tight gradient-text">Clean</p>
       <p class="font-semibold text-sm mt-1">CI / Security Gates</p>
       <p class="text-[13px] text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">GitHub Actions pipelines with checks that must pass before merge.</p>
     </div>
-    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5">
+    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 hover-lift">
       <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15c-1.5 1.2-2 5-2 5s3.8-.5 5-2M14.5 4.5 19 9c-1.2 3-4.5 5.5-8 6l-3-3c.5-3.5 3-6.8 6.5-7.5ZM13 7l4 4M9 16l-5 5"/></svg>
       </div>
-      <p class="text-3xl font-black tracking-tight">Zero-Cost</p>
+      <p class="text-3xl font-black tracking-tight gradient-text">Zero-Cost</p>
       <p class="font-semibold text-sm mt-1">Demo Ready</p>
       <p class="text-[13px] text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">Live demo deployed on Render — open it in one click, no setup.</p>
     </div>
   </div>
 
-  <!-- Core stack -->
-  <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 mt-6">
-    <p class="text-[11px] font-bold tracking-widest uppercase text-emerald-600 dark:text-emerald-400">Core Engineering Stack</p>
+  <!-- Engineering metrics bar -->
+  <div class="mt-6 rounded-3xl p-[1.5px] bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 shadow-lg shadow-indigo-500/10">
+    <div class="rounded-[calc(1.5rem-1.5px)] bg-white/90 dark:bg-zinc-900/90 backdrop-blur px-5 py-5 sm:px-6">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-bold tracking-widest uppercase gradient-text">Engineering Metrics</p>
+          <h2 class="text-lg sm:text-xl font-extrabold tracking-tight mt-1">CloudTaskOps v2.0.0 at a glance</h2>
+        </div>
+        <span class="font-mono text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">v2.0.0 · AI Incident Triage</span>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-5">
+        <div class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/40 backdrop-blur p-4 hover-lift">
+          <p class="text-3xl font-black tracking-tight gradient-text">176</p>
+          <p class="font-bold text-sm mt-1">Automated Tests</p>
+          <p class="text-[12px] text-zinc-500 dark:text-zinc-400 mt-0.5">Unit, integration &amp; API coverage</p>
+        </div>
+        <div class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/40 backdrop-blur p-4 hover-lift">
+          <p class="text-3xl font-black tracking-tight gradient-text">5</p>
+          <p class="font-bold text-sm mt-1">Security Gates</p>
+          <p class="text-[12px] text-zinc-500 dark:text-zinc-400 mt-0.5">Ruff · pip-audit · Gitleaks · Trivy · SBOM</p>
+        </div>
+        <div class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/40 backdrop-blur p-4 hover-lift">
+          <p class="text-3xl font-black tracking-tight gradient-text">2</p>
+          <p class="font-bold text-sm mt-1">Python Versions</p>
+          <p class="text-[12px] text-zinc-500 dark:text-zinc-400 mt-0.5">CI matrix: 3.12 &amp; 3.13</p>
+        </div>
+        <div class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/40 backdrop-blur p-4 hover-lift">
+          <p class="text-2xl sm:text-3xl font-black tracking-tight gradient-text pt-1">v2.0.0</p>
+          <p class="font-bold text-sm mt-1">AI Incident Triage</p>
+          <p class="text-[12px] text-zinc-500 dark:text-zinc-400 mt-0.5">Prometheus + Loki powered triage</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live service status -->
+  <div class="mt-6 rounded-2xl bg-white/85 dark:bg-zinc-900/85 backdrop-blur border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6 hover-lift">
+    <div class="flex flex-wrap items-end justify-between gap-2">
+      <div>
+        <p class="text-[11px] font-bold tracking-widest uppercase gradient-text">Live Service Status</p>
+        <h2 class="text-lg sm:text-xl font-extrabold tracking-tight mt-1">Platform health, at a glance</h2>
+      </div>
+      <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>OPERATIONAL</span>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+      <div class="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/40 p-3.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
+        <div class="min-w-0">
+          <p class="font-bold text-sm leading-tight">Bikash Labs</p>
+          <p class="text-[12px] text-zinc-500 dark:text-zinc-400">Live on GitHub Pages</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/40 p-3.5">
+        <span id="opsPilotDot" class="w-2.5 h-2.5 rounded-full bg-cyan-500 shrink-0" aria-hidden="true"></span>
+        <div class="min-w-0">
+          <p class="font-bold text-sm leading-tight">OpsPilot</p>
+          <p id="opsPilotStatus" class="text-[12px] text-zinc-500 dark:text-zinc-400">Web + Local Engine Active</p>
+        </div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/40 p-3.5">
+        <div class="flex items-center gap-3">
+          <span id="cloudTaskOpsDot" class="w-2.5 h-2.5 rounded-full bg-zinc-400 shrink-0" aria-hidden="true"></span>
+          <div class="min-w-0 flex-1">
+            <p class="font-bold text-sm leading-tight">CloudTaskOps</p>
+            <p id="cloudTaskOpsStatus" class="text-[12px] text-zinc-500 dark:text-zinc-400">Not checked yet</p>
+          </div>
+        </div>
+        <button type="button" id="pingCloudTaskOpsBtn" onclick="pingCloudTaskOps()" class="mt-3 inline-flex items-center gap-1.5 btn-gradient text-white font-semibold text-[12.5px] px-3.5 py-1.5 rounded-lg transition active:scale-95 disabled:opacity-60">Ping health</button>
+        <p class="font-mono text-[10.5px] text-zinc-400 dark:text-zinc-500 mt-2 break-all">https://cloudtaskops.onrender.com/platform/health</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live stack & capability matrix -->
+  <div class="rounded-2xl bg-white/90 dark:bg-zinc-900/90 backdrop-blur border border-zinc-200 dark:border-zinc-800 p-6 mt-6">
+    <p class="text-[11px] font-bold tracking-widest uppercase gradient-text">Live Stack &amp; Capability Matrix</p>
     <h2 class="text-xl font-extrabold tracking-tight mt-1.5">Tools I build and ship with</h2>
-    <div class="flex flex-wrap gap-2 mt-5">
-      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">Python 3.12+</span>
-      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">FastAPI / Flask</span>
-      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">PostgreSQL</span>
-      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">Docker</span>
-      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">GitHub Actions</span>
-      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">Prometheus</span>
-      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">Grafana</span>
-      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">Loki</span>
-      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">Terraform</span>
-      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">Kubernetes</span>
-      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">GenAI / RAG</span>
-      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">AWS / GCP</span>
-      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">Render</span>
+    <div class="flex flex-wrap gap-2 mt-4" role="group" aria-label="Filter skills by category">
+      <button type="button" data-skill-filter="all" aria-pressed="true" onclick="filterSkills('all', this)" class="skill-filter-btn skill-filter-active text-[12.5px] font-bold px-3.5 py-1.5 rounded-full border border-zinc-300 dark:border-zinc-700 hover:border-indigo-400">All</button>
+      <button type="button" data-skill-filter="cloud" aria-pressed="false" onclick="filterSkills('cloud', this)" class="skill-filter-btn text-[12.5px] font-bold px-3.5 py-1.5 rounded-full border border-sky-300 dark:border-sky-500/40 text-sky-700 dark:text-sky-300 hover:border-sky-400">Cloud &amp; Infra</button>
+      <button type="button" data-skill-filter="devops" aria-pressed="false" onclick="filterSkills('devops', this)" class="skill-filter-btn text-[12.5px] font-bold px-3.5 py-1.5 rounded-full border border-violet-300 dark:border-violet-500/40 text-violet-700 dark:text-violet-300 hover:border-violet-400">DevOps &amp; Security</button>
+      <button type="button" data-skill-filter="backend" aria-pressed="false" onclick="filterSkills('backend', this)" class="skill-filter-btn text-[12.5px] font-bold px-3.5 py-1.5 rounded-full border border-indigo-300 dark:border-indigo-500/40 text-indigo-700 dark:text-indigo-300 hover:border-indigo-400">Backend &amp; Data</button>
+      <button type="button" data-skill-filter="ai" aria-pressed="false" onclick="filterSkills('ai', this)" class="skill-filter-btn text-[12.5px] font-bold px-3.5 py-1.5 rounded-full border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:border-emerald-400">Applied AI</button>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5 mt-6">
+      <div data-skill-group="cloud">
+        <h3 class="text-[12px] font-black tracking-widest uppercase text-sky-600 dark:text-sky-400">Cloud &amp; Infra</h3>
+        <div class="flex flex-wrap gap-2 mt-2.5">
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 text-sky-800 dark:text-sky-200">Docker</span>
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 text-sky-800 dark:text-sky-200">Terraform</span>
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 text-sky-800 dark:text-sky-200">Kubernetes</span>
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 text-sky-800 dark:text-sky-200">AWS / GCP</span>
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 text-sky-800 dark:text-sky-200">Render</span>
+        </div>
+      </div>
+      <div data-skill-group="devops">
+        <h3 class="text-[12px] font-black tracking-widest uppercase text-violet-600 dark:text-violet-400">DevOps &amp; Security</h3>
+        <div class="flex flex-wrap gap-2 mt-2.5">
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-violet-50 dark:bg-violet-500/10 border border-violet-200 dark:border-violet-500/30 text-violet-800 dark:text-violet-200">GitHub Actions</span>
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-violet-50 dark:bg-violet-500/10 border border-violet-200 dark:border-violet-500/30 text-violet-800 dark:text-violet-200">Prometheus</span>
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-violet-50 dark:bg-violet-500/10 border border-violet-200 dark:border-violet-500/30 text-violet-800 dark:text-violet-200">Grafana</span>
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-violet-50 dark:bg-violet-500/10 border border-violet-200 dark:border-violet-500/30 text-violet-800 dark:text-violet-200">Loki</span>
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-violet-50 dark:bg-violet-500/10 border border-violet-200 dark:border-violet-500/30 text-violet-800 dark:text-violet-200">Ruff</span>
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-violet-50 dark:bg-violet-500/10 border border-violet-200 dark:border-violet-500/30 text-violet-800 dark:text-violet-200">pip-audit</span>
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-violet-50 dark:bg-violet-500/10 border border-violet-200 dark:border-violet-500/30 text-violet-800 dark:text-violet-200">Gitleaks</span>
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-violet-50 dark:bg-violet-500/10 border border-violet-200 dark:border-violet-500/30 text-violet-800 dark:text-violet-200">Trivy</span>
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-violet-50 dark:bg-violet-500/10 border border-violet-200 dark:border-violet-500/30 text-violet-800 dark:text-violet-200">SBOM</span>
+        </div>
+      </div>
+      <div data-skill-group="backend">
+        <h3 class="text-[12px] font-black tracking-widest uppercase text-indigo-600 dark:text-indigo-400">Backend &amp; Data</h3>
+        <div class="flex flex-wrap gap-2 mt-2.5">
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 text-indigo-800 dark:text-indigo-200">Python 3.12+</span>
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 text-indigo-800 dark:text-indigo-200">Python 3.13</span>
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 text-indigo-800 dark:text-indigo-200">FastAPI / Flask</span>
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 text-indigo-800 dark:text-indigo-200">PostgreSQL</span>
+        </div>
+      </div>
+      <div data-skill-group="ai">
+        <h3 class="text-[12px] font-black tracking-widest uppercase text-emerald-600 dark:text-emerald-400">Applied AI</h3>
+        <div class="flex flex-wrap gap-2 mt-2.5">
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-200">GenAI / RAG</span>
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-200">AI Incident Triage</span>
+          <span class="hover-lift font-mono text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-200">OpsPilot</span>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- Pillar cards -->
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 flex flex-col">
+    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 flex flex-col hover-lift">
       <p class="font-mono text-[11px] font-bold text-emerald-600 dark:text-emerald-400 tracking-widest uppercase">01 — Work</p>
       <h3 class="text-xl font-extrabold tracking-tight mt-2">Projects</h3>
       <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-2 leading-relaxed flex-1">CloudTaskOps v1 and the v2.0.0 platform — source code, live demo, architecture and the engineering behind both releases.</p>
@@ -243,7 +383,7 @@
 
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-8">
     <!-- Service 1 -->
-    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 flex flex-col">
+    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 flex flex-col hover-lift">
       <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-4">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4L12 3Zm7 11 .8 2 2.2.6-2.2.6L21 19l-.8-1.8-2.2-.6 2.2-.6L21 14ZM5 16l.7 1.8L7.5 18.4l-1.8.6L5 20.8l-.7-1.8-1.8-.6 1.8-.6L5 16Z"/></svg>
       </div>
@@ -259,7 +399,7 @@
     </div>
 
     <!-- Service 2 -->
-    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 flex flex-col">
+    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 flex flex-col hover-lift">
       <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-4">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path stroke-linecap="round" d="M7 7.5h.01M7 16.5h.01"/></svg>
       </div>
@@ -275,7 +415,7 @@
     </div>
 
     <!-- Service 3 -->
-    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 flex flex-col">
+    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 flex flex-col hover-lift">
       <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-4">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>
       </div>
@@ -304,7 +444,7 @@
   <p class="text-sm sm:text-base text-zinc-500 dark:text-zinc-400 mt-2 max-w-2xl leading-relaxed">One flagship platform, two production releases — built, tested, observed and deployed end to end.</p>
 
   <div class="rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 overflow-hidden mt-8">
-    <div class="bg-zinc-900 text-white p-6 sm:p-8">
+    <div class="hero-gradient text-white p-6 sm:p-8">
       <div class="flex flex-wrap items-center gap-2">
         <span class="font-mono text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full">FLAGSHIP</span>
         <span class="font-mono text-[11px] text-zinc-400">Python 3.12+ · FastAPI / Flask · PostgreSQL · Docker</span>
@@ -346,6 +486,50 @@
           <li class="flex gap-2.5"><span class="text-emerald-500 font-bold">✓</span> 176 automated tests, clean CI / security gates, zero-cost Render demo</li>
         </ul>
       </div>
+    </div>
+  </div>
+
+  <!-- Interactive architecture flow visualizer -->
+  <div class="relative overflow-hidden rounded-3xl bg-white/90 dark:bg-zinc-900/90 backdrop-blur border border-zinc-200 dark:border-zinc-800 mt-6 p-6 sm:p-8">
+    <div aria-hidden="true" class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400"></div>
+    <p class="text-[11px] font-bold tracking-widest uppercase gradient-text">Interactive Architecture Flow Visualizer</p>
+    <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-1.5">From Code Push to AI Incident Triage</h3>
+    <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 max-w-2xl">One flagship platform, one delivery pipeline. Click any stage to see the tool, its purpose, and the engineering impact.</p>
+    <div class="mt-6 flex flex-wrap items-stretch justify-center gap-2 sm:gap-1.5" role="group" aria-label="CloudTaskOps delivery pipeline">
+      <button type="button" data-arch-stage="push" aria-pressed="false" onclick="showArchStage('push', this)" class="arch-stage shrink-0 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2.5 text-left">
+        <span class="block text-sm font-bold">Code Push</span>
+        <span class="block text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">Git · GitHub</span>
+      </button>
+      <span aria-hidden="true" class="self-center text-cyan-500 dark:text-cyan-400 font-black hidden sm:inline">→</span>
+      <button type="button" data-arch-stage="ci" aria-pressed="true" onclick="showArchStage('ci', this)" class="arch-stage active shrink-0 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2.5 text-left">
+        <span class="block text-sm font-bold">CI Matrix</span>
+        <span class="block text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">Py 3.12 &amp; 3.13 · 176 Tests</span>
+      </button>
+      <span aria-hidden="true" class="self-center text-cyan-500 dark:text-cyan-400 font-black hidden sm:inline">→</span>
+      <button type="button" data-arch-stage="security" aria-pressed="false" onclick="showArchStage('security', this)" class="arch-stage shrink-0 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2.5 text-left">
+        <span class="block text-sm font-bold">Security Gates</span>
+        <span class="block text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">Ruff · pip-audit · Gitleaks · Trivy · SBOM</span>
+      </button>
+      <span aria-hidden="true" class="self-center text-cyan-500 dark:text-cyan-400 font-black hidden sm:inline">→</span>
+      <button type="button" data-arch-stage="docker" aria-pressed="false" onclick="showArchStage('docker', this)" class="arch-stage shrink-0 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2.5 text-left">
+        <span class="block text-sm font-bold">Docker Build</span>
+        <span class="block text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">Reproducible image</span>
+      </button>
+      <span aria-hidden="true" class="self-center text-cyan-500 dark:text-cyan-400 font-black hidden sm:inline">→</span>
+      <button type="button" data-arch-stage="render" aria-pressed="false" onclick="showArchStage('render', this)" class="arch-stage shrink-0 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2.5 text-left">
+        <span class="block text-sm font-bold">Render Deploy</span>
+        <span class="block text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">Zero-cost live demo</span>
+      </button>
+      <span aria-hidden="true" class="self-center text-cyan-500 dark:text-cyan-400 font-black hidden sm:inline">→</span>
+      <button type="button" data-arch-stage="triage" aria-pressed="false" onclick="showArchStage('triage', this)" class="arch-stage shrink-0 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2.5 text-left">
+        <span class="block text-sm font-bold">AI Incident Triage</span>
+        <span class="block text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">Prometheus + Loki</span>
+      </button>
+    </div>
+    <div class="mt-6 rounded-2xl border border-cyan-200 dark:border-cyan-500/30 bg-zinc-50 dark:bg-zinc-950/60 p-5">
+      <h4 id="archDetailTitle" class="font-extrabold tracking-tight text-base sm:text-lg">CI Matrix — Python 3.12 &amp; 3.13</h4>
+      <p id="archDetailBody" class="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300 whitespace-pre-line">GitHub Actions runs the full suite — 176 automated tests — on Python 3.12 and 3.13 for every push and pull request.</p>
+      <p class="mt-3 text-[13px] leading-relaxed"><span class="font-bold text-emerald-600 dark:text-emerald-400">Engineering impact:</span> <span id="archDetailImpact">Version-compatibility regressions are caught before merge, not in production.</span></p>
     </div>
   </div>
 
@@ -1657,10 +1841,81 @@ function sendAiMessage(text) {
    function syncVaultToFirestore(items) { return Promise.resolve(false); }
 */
 
+/* ---------- Architecture visualizer, skill matrix & live status ---------- */
+var ARCH_STAGE_DETAILS = {
+  push: { title: 'Code Push — Git & GitHub', body: 'Every change lands on GitHub through reviewed pull requests. Small, traceable commits keep the v1 core and v2.0.0 platform easy to audit, bisect and roll back.', impact: 'Full history and review gates on every change — nothing reaches production anonymously.' },
+  ci: { title: 'CI Matrix — Python 3.12 & 3.13', body: 'GitHub Actions runs the full suite — 176 automated tests — on Python 3.12 and 3.13 for every push and pull request.', impact: 'Version-compatibility regressions are caught before merge, not in production.' },
+  security: { title: 'Security Gates — Ruff · pip-audit · Gitleaks · Trivy · SBOM', body: 'Five automated gates run on every build: Ruff for lint/format quality, pip-audit for vulnerable Python dependencies, Gitleaks for leaked secrets, Trivy for container and filesystem vulnerabilities, and an SBOM inventory of every shipped component.', impact: 'Security and supply-chain risk shift left — findings block the pipeline before they can ship.' },
+  docker: { title: 'Docker Build — Reproducible Images', body: 'The FastAPI/Flask service and PostgreSQL-backed platform are containerized with Docker, so the artifact tested in CI is byte-for-byte the artifact that deploys.', impact: 'Identical dev, CI and production runs — no “works on my machine” surprises.' },
+  render: { title: 'Render Deploy — Zero-Cost Live Demo', body: 'The container deploys to Render as a zero-cost live demo at cloudtaskops.onrender.com, with health-aware rollouts and the same Prometheus/Grafana/Loki observability stack as production.', impact: 'Anyone can open the live platform in one click — no setup, no credit card.' },
+  triage: { title: 'AI Incident Triage — Prometheus + Loki', body: 'AI Incident Triage groups related Prometheus alerts, summarises Loki logs, and suggests the likely cause and next action from the runbook — turning a raw alert storm into a single diagnosed incident.', impact: 'On-call triage starts from a diagnosis, cutting time-to-mitigation for production incidents.' }
+};
+function showArchStage(stage, btn) {
+  var d = ARCH_STAGE_DETAILS[stage];
+  if (!d) return;
+  var t = document.getElementById('archDetailTitle'); if (t) t.textContent = d.title;
+  var b = document.getElementById('archDetailBody'); if (b) b.textContent = d.body;
+  var im = document.getElementById('archDetailImpact'); if (im) im.textContent = d.impact;
+  var btns = document.querySelectorAll('[data-arch-stage]');
+  Array.prototype.forEach.call(btns, function (x) {
+    var active = x.getAttribute('data-arch-stage') === stage;
+    x.classList.toggle('active', active);
+    x.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+}
+function filterSkills(cat, btn) {
+  var groups = document.querySelectorAll('[data-skill-group]');
+  Array.prototype.forEach.call(groups, function (g) {
+    g.classList.toggle('hidden', cat !== 'all' && g.getAttribute('data-skill-group') !== cat);
+  });
+  var btns = document.querySelectorAll('[data-skill-filter]');
+  Array.prototype.forEach.call(btns, function (x) {
+    var active = x.getAttribute('data-skill-filter') === cat;
+    x.classList.toggle('skill-filter-active', active);
+    x.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+}
+function setCloudTaskOpsStatus(text, mode) {
+  var s = document.getElementById('cloudTaskOpsStatus'); if (s) s.textContent = text;
+  var d = document.getElementById('cloudTaskOpsDot');
+  if (d) d.style.background = mode === 'ok' ? '#10b981' : mode === 'warn' ? '#f59e0b' : mode === 'bad' ? '#ef4444' : '#22d3ee';
+}
+function pingCloudTaskOps() {
+  var btn = document.getElementById('pingCloudTaskOpsBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
+  setCloudTaskOpsStatus('Checking…', 'checking');
+  var healthUrl = 'https://cloudtaskops.onrender.com/platform/health';
+  function finish(text, mode) {
+    setCloudTaskOpsStatus(text, mode);
+    if (btn) { btn.disabled = false; btn.textContent = 'Ping health'; }
+  }
+  function confirmReachable() {
+    fetch(healthUrl, { mode: 'no-cors', cache: 'no-store' }).then(function () {
+      finish('Reachable — server responded (CORS hides HTTP status)', 'warn');
+    }).catch(function () {
+      finish('Unreachable — network or CORS error', 'bad');
+    });
+  }
+  var controller = ('AbortController' in window) ? new AbortController() : null;
+  var timer = setTimeout(function () { if (controller) { try { controller.abort(); } catch (e) {} } }, 8000);
+  fetch(healthUrl, { method: 'GET', cache: 'no-store', signal: controller ? controller.signal : undefined }).then(function (res) {
+    clearTimeout(timer);
+    if (res && res.ok === false && res.status === 404) finish('Reachable — HTTP 404 (health route not exposed)', 'warn');
+    else if (res && res.ok) finish('Live — HTTP ' + res.status + ' OK', 'ok');
+    else if (res && res.status) finish('Reachable — HTTP ' + res.status, 'warn');
+    else confirmReachable();
+  }).catch(function () { clearTimeout(timer); confirmReachable(); });
+}
+
 /* ---------- Init ---------- */
 document.getElementById('year').textContent = new Date().getFullYear();
 loadVault();
 renderVault();
+showArchStage('ci', document.querySelector('[data-arch-stage="ci"]'));
+(function initOpsPilotStatus() {
+  var el = document.getElementById('opsPilotStatus');
+  if (el) el.textContent = aiCloudEnabled() ? 'Cloud AI Active' : 'Web + Local Engine Active';
+})();
 (function initTabFromHash() {
   var h = (location.hash || '').replace('#', '');
   showTab(TAB_IDS.indexOf(h) !== -1 ? h : 'overview');
