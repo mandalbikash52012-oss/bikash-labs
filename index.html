@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bikash Labs — Applied AI, Cloud &amp; DevOps Engineering</title>
+<meta name="description" content="Bikash Labs — Applied AI, Cloud &amp; DevOps Engineering. Building and deploying reliable, production-ready software.">
+<script>
+  /* Theme init before paint: dark by default */
+  try {
+    var savedTheme = localStorage.getItem('bikashlabs_theme');
+    if (savedTheme === 'light') { document.documentElement.classList.remove('dark'); }
+    else { document.documentElement.classList.add('dark'); }
+  } catch (e) { document.documentElement.classList.add('dark'); }
+</script>
+<script>
+  /* This single-file page deliberately uses the Tailwind Play CDN, so silence
+     only that one known CDN "not for production" notice to keep the console clean. */
+  window.__twWarn = console.warn;
+  console.warn = function () {
+    var msg = arguments && arguments[0];
+    if (typeof msg === 'string' && msg.indexOf('cdn.tailwindcss.com should not be used in production') !== -1) return;
+    return window.__twWarn.apply(console, arguments);
+  };
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>console.warn = window.__twWarn; delete window.__twWarn;</script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'ui-sans-system', 'system-ui', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+        },
+        colors: {
+          brand: { 50:'#ecfdf5',100:'#d1fae5',400:'#34d399',500:'#10b981',600:'#059669',700:'#047857' }
+        }
+      }
+    }
+  };
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Inter', system-ui, sans-serif; }
+  .tab-btn { transition: all .18s ease; }
+  .tab-btn.tab-active { background:#18181b; color:#fff; }
+  .dark .tab-btn.tab-active { background:#fafafa; color:#18181b; }
+  .cat-btn.cat-active { background:#059669; border-color:#059669; color:#fff; }
+  .modal-backdrop { transition: opacity .18s ease; }
+  .modal-panel { transition: transform .18s ease, opacity .18s ease; }
+  .modal-hidden { opacity:0; pointer-events:none; }
+  .modal-hidden .modal-panel { transform: translateY(10px) scale(.98); opacity:0; }
+  @keyframes toastIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+  .toast { animation: toastIn .2s ease both; }
+  ::-webkit-scrollbar { width:10px; height:8px; }
+  ::-webkit-scrollbar-thumb { background:#a1a1aa; border-radius:8px; }
+  .dark ::-webkit-scrollbar-thumb { background:#3f3f46; }
+  input:focus, textarea:focus, select:focus { outline:none; }
+  .no-scrollbar::-webkit-scrollbar { display:none; }
+  .no-scrollbar { scrollbar-width:none; -ms-overflow-style:none; }
+</style>
+</head>
+
+<body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 antialiased min-h-screen flex flex-col">
+
+<!-- ================= HEADER ================= -->
+<header class="sticky top-0 z-40 backdrop-blur bg-white/85 dark:bg-zinc-950/85 border-b border-zinc-200 dark:border-zinc-800">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="flex items-center justify-between gap-3 h-16">
+      <button type="button" onclick="showTab('overview')" class="flex items-center gap-3 text-left shrink-0" aria-label="Bikash Labs — Overview">
+        <span class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-mono font-700 font-bold text-sm tracking-tight">BL</span>
+        <span class="leading-tight">
+          <span class="block font-extrabold tracking-tight text-[15px] sm:text-base">Bikash Labs</span>
+          <span class="hidden sm:block text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">Applied AI · Cloud / DevOps</span>
+        </span>
+      </button>
+
+      <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar min-w-0 flex-1 justify-start sm:justify-center px-1" role="tablist" aria-label="Primary">
+        <button type="button" role="tab" data-tab="overview" onclick="showTab('overview')" class="tab-btn tab-active whitespace-nowrap px-3 sm:px-4 py-2 rounded-full text-sm font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white">Overview</button>
+        <button type="button" role="tab" data-tab="services" onclick="showTab('services')" class="tab-btn whitespace-nowrap px-3 sm:px-4 py-2 rounded-full text-sm font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white">Services</button>
+        <button type="button" role="tab" data-tab="projects" onclick="showTab('projects')" class="tab-btn whitespace-nowrap px-3 sm:px-4 py-2 rounded-full text-sm font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white">Projects</button>
+        <button type="button" role="tab" data-tab="vault" onclick="showTab('vault')" class="tab-btn whitespace-nowrap px-3 sm:px-4 py-2 rounded-full text-sm font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white">
+          <span class="inline-flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            Bikash Vault
+          </span>
+        </button>
+      </nav>
+
+      <button type="button" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle light / dark theme" title="Toggle theme"
+        class="shrink-0 w-10 h-10 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 flex items-center justify-center hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition">
+        <!-- Sun (shown in dark mode) -->
+        <svg id="iconSun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <!-- Moon (shown in light mode) -->
+        <svg id="iconMoon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+<!-- ================= 1. OVERVIEW ================= -->
+<section id="tab-overview" role="tabpanel">
+  <!-- Hero -->
+  <div class="rounded-3xl border border-zinc-800 bg-zinc-900 dark:bg-zinc-900 text-white overflow-hidden">
+    <div class="p-6 sm:p-10 lg:p-12">
+      <div class="flex flex-wrap items-center gap-2 mb-5">
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-widest uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-full">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Production-ready engineering
+        </span>
+        <span class="text-[11px] font-mono text-zinc-400">v2.0.0 platform</span>
+      </div>
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight">Bikash Labs</h1>
+      <p class="mt-3 text-base sm:text-lg text-zinc-300 max-w-2xl leading-relaxed">
+        Applied AI, Cloud &amp; DevOps Engineering — Building and deploying reliable, production-ready software.
+      </p>
+      <p class="mt-4 text-sm text-zinc-400 max-w-2xl">
+        <span class="text-zinc-200 font-semibold">Bikash Mandal</span> · Applied AI &amp; Cloud/DevOps Engineer
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <button type="button" onclick="showTab('projects')" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-5 py-3 rounded-xl text-sm transition">
+          Explore Projects
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </button>
+        <button type="button" onclick="showTab('services')" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold px-5 py-3 rounded-xl text-sm transition">View Services</button>
+        <button type="button" onclick="showTab('vault')" class="inline-flex items-center gap-2 bg-white text-zinc-900 hover:bg-zinc-200 font-semibold px-5 py-3 rounded-xl text-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          Bikash Vault
+        </button>
+      </div>
+    </div>
+    <div class="border-t border-white/10 px-6 sm:px-10 py-4 flex flex-wrap gap-x-6 gap-y-2 text-[12px] font-mono text-zinc-400">
+      <span><span class="text-emerald-400">●</span> CI / Security gates clean</span>
+      <span><span class="text-emerald-400">●</span> Docker · Prometheus · Grafana · Loki</span>
+      <span><span class="text-emerald-400">●</span> Zero-cost demo on Render</span>
+    </div>
+  </div>
+
+  <!-- Metric cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5">
+      <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M10 3v6L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9V3M7 15h10"/></svg>
+      </div>
+      <p class="text-3xl font-black tracking-tight">162</p>
+      <p class="font-semibold text-sm mt-1">Automated Tests</p>
+      <p class="text-[13px] text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">Unit, integration and API coverage guarding every release.</p>
+    </div>
+    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5">
+      <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m12 3 9 5-9 5-9-5 9-5Zm-7 8.5V16c0 1.7 3.1 3 7 3s7-1.3 7-3v-4.5M3 13l9 5 9-5"/></svg>
+      </div>
+      <p class="text-3xl font-black tracking-tight">v2.0.0</p>
+      <p class="font-semibold text-sm mt-1">Platform Ready</p>
+      <p class="text-[13px] text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">CloudTaskOps v2 — observability, infra-as-code and hardened APIs.</p>
+    </div>
+    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5">
+      <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6l-7-3Zm-3 8 2 2 4-4.5"/></svg>
+      </div>
+      <p class="text-3xl font-black tracking-tight">Clean</p>
+      <p class="font-semibold text-sm mt-1">CI / Security Gates</p>
+      <p class="text-[13px] text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">GitHub Actions pipelines with checks that must pass before merge.</p>
+    </div>
+    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5">
+      <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15c-1.5 1.2-2 5-2 5s3.8-.5 5-2M14.5 4.5 19 9c-1.2 3-4.5 5.5-8 6l-3-3c.5-3.5 3-6.8 6.5-7.5ZM13 7l4 4M9 16l-5 5"/></svg>
+      </div>
+      <p class="text-3xl font-black tracking-tight">Zero-Cost</p>
+      <p class="font-semibold text-sm mt-1">Demo Ready</p>
+      <p class="text-[13px] text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">Live demo deployed on Render — open it in one click, no setup.</p>
+    </div>
+  </div>
+
+  <!-- Core stack -->
+  <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 mt-6">
+    <p class="text-[11px] font-bold tracking-widest uppercase text-emerald-600 dark:text-emerald-400">Core Engineering Stack</p>
+    <h2 class="text-xl font-extrabold tracking-tight mt-1.5">Tools I build and ship with</h2>
+    <div class="flex flex-wrap gap-2 mt-5">
+      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">Python 3.12+</span>
+      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">FastAPI / Flask</span>
+      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">PostgreSQL</span>
+      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">Docker</span>
+      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">GitHub Actions</span>
+      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">Prometheus</span>
+      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">Grafana</span>
+      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">Loki</span>
+      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">Terraform</span>
+      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">Kubernetes</span>
+      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">GenAI / RAG</span>
+      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">AWS / GCP</span>
+      <span class="font-mono text-[12.5px] font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">Render</span>
+    </div>
+  </div>
+
+  <!-- Pillar cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 flex flex-col">
+      <p class="font-mono text-[11px] font-bold text-emerald-600 dark:text-emerald-400 tracking-widest uppercase">01 — Work</p>
+      <h3 class="text-xl font-extrabold tracking-tight mt-2">Projects</h3>
+      <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-2 leading-relaxed flex-1">CloudTaskOps v1 and the v2.0.0 platform — source code, live demo, architecture and the engineering behind both releases.</p>
+      <button type="button" onclick="showTab('projects')" class="mt-5 self-start inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:gap-3 transition-all">
+        View Projects
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+      </button>
+    </div>
+    <div class="rounded-2xl bg-zinc-900 text-white border border-zinc-800 p-6 flex flex-col">
+      <p class="font-mono text-[11px] font-bold text-emerald-400 tracking-widest uppercase">02 — Private</p>
+      <h3 class="text-xl font-extrabold tracking-tight mt-2">Bikash Vault</h3>
+      <p class="text-sm text-zinc-400 mt-2 leading-relaxed flex-1">A private workspace for projects, documents, certificates, client work and links — saved locally in your browser, exportable as a JSON backup anytime.</p>
+      <button type="button" onclick="showTab('vault')" class="mt-5 self-start inline-flex items-center gap-2 text-sm font-semibold text-emerald-300 hover:gap-3 transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        Open the Vault
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2. SERVICES ================= -->
+<section id="tab-services" role="tabpanel" class="hidden">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div class="max-w-2xl">
+      <p class="text-[11px] font-bold tracking-widest uppercase text-emerald-600 dark:text-emerald-400">Services</p>
+      <h2 class="text-3xl sm:text-4xl font-black tracking-tight mt-1.5">What I can build for you</h2>
+      <p class="text-sm sm:text-base text-zinc-500 dark:text-zinc-400 mt-2 leading-relaxed">Production-focused engineering — from GenAI features to the pipelines, observability and infrastructure that keep them reliable. Send an inquiry brief and it copies to your clipboard, ready to paste into an email or message.</p>
+    </div>
+    <button type="button" onclick="openHireModal()" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-5 py-3 rounded-xl text-sm transition shrink-0">
+      Contact / Hire Me
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-8">
+    <!-- Service 1 -->
+    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 flex flex-col">
+      <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-4">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4L12 3Zm7 11 .8 2 2.2.6-2.2.6L21 19l-.8-1.8-2.2-.6 2.2-.6L21 14ZM5 16l.7 1.8L7.5 18.4l-1.8.6L5 20.8l-.7-1.8-1.8-.6 1.8-.6L5 16Z"/></svg>
+      </div>
+      <h3 class="text-lg font-extrabold tracking-tight">Applied AI &amp; GenAI Solutions</h3>
+      <p class="text-[13px] text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">LLM features that are grounded, measurable and safe to ship.</p>
+      <ul class="mt-4 space-y-2.5 text-sm text-zinc-600 dark:text-zinc-300 flex-1">
+        <li class="flex gap-2.5"><span class="text-emerald-500 font-bold">✓</span> RAG pipelines over your documents and knowledge bases</li>
+        <li class="flex gap-2.5"><span class="text-emerald-500 font-bold">✓</span> AI chatbots and copilots wired into real product workflows</li>
+        <li class="flex gap-2.5"><span class="text-emerald-500 font-bold">✓</span> Evaluation, guardrails and prompt versioning built in</li>
+        <li class="flex gap-2.5"><span class="text-emerald-500 font-bold">✓</span> Cost, latency and quality monitoring per feature</li>
+      </ul>
+      <button type="button" onclick="openHireModal('Applied AI & GenAI Solutions')" class="mt-6 inline-flex items-center justify-center gap-2 w-full border border-zinc-300 dark:border-zinc-700 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 font-semibold text-sm px-4 py-2.5 rounded-xl transition">Inquire →</button>
+    </div>
+
+    <!-- Service 2 -->
+    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 flex flex-col">
+      <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-4">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path stroke-linecap="round" d="M7 7.5h.01M7 16.5h.01"/></svg>
+      </div>
+      <h3 class="text-lg font-extrabold tracking-tight">Cloud &amp; DevOps Engineering</h3>
+      <p class="text-[13px] text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">From first deploy to zero-downtime releases — without the ops firefighting.</p>
+      <ul class="mt-4 space-y-2.5 text-sm text-zinc-600 dark:text-zinc-300 flex-1">
+        <li class="flex gap-2.5"><span class="text-emerald-500 font-bold">✓</span> Dockerized services with GitHub Actions CI/CD pipelines</li>
+        <li class="flex gap-2.5"><span class="text-emerald-500 font-bold">✓</span> Terraform infrastructure on AWS / GCP, Kubernetes-ready</li>
+        <li class="flex gap-2.5"><span class="text-emerald-500 font-bold">✓</span> Prometheus, Grafana and Loki observability stacks</li>
+        <li class="flex gap-2.5"><span class="text-emerald-500 font-bold">✓</span> Security and quality gates enforced before every merge</li>
+      </ul>
+      <button type="button" onclick="openHireModal('Cloud & DevOps Engineering')" class="mt-6 inline-flex items-center justify-center gap-2 w-full border border-zinc-300 dark:border-zinc-700 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 font-semibold text-sm px-4 py-2.5 rounded-xl transition">Inquire →</button>
+    </div>
+
+    <!-- Service 3 -->
+    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 flex flex-col">
+      <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-4">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>
+      </div>
+      <h3 class="text-lg font-extrabold tracking-tight">Backend APIs &amp; Observability</h3>
+      <p class="text-[13px] text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">Fast, tested APIs you can actually debug in production.</p>
+      <ul class="mt-4 space-y-2.5 text-sm text-zinc-600 dark:text-zinc-300 flex-1">
+        <li class="flex gap-2.5"><span class="text-emerald-500 font-bold">✓</span> FastAPI / Flask REST APIs backed by PostgreSQL</li>
+        <li class="flex gap-2.5"><span class="text-emerald-500 font-bold">✓</span> Auth, validation and clean, documented API contracts</li>
+        <li class="flex gap-2.5"><span class="text-emerald-500 font-bold">✓</span> Structured logging, metrics and dashboards (Loki + Grafana)</li>
+        <li class="flex gap-2.5"><span class="text-emerald-500 font-bold">✓</span> Automated test suites — 162 tests on the flagship platform</li>
+      </ul>
+      <button type="button" onclick="openHireModal('Backend APIs & Observability')" class="mt-6 inline-flex items-center justify-center gap-2 w-full border border-zinc-300 dark:border-zinc-700 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 font-semibold text-sm px-4 py-2.5 rounded-xl transition">Inquire →</button>
+    </div>
+  </div>
+
+  <div class="rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-700 p-5 mt-6 flex flex-wrap items-center justify-between gap-3">
+    <p class="text-sm text-zinc-600 dark:text-zinc-300"><span class="font-semibold text-zinc-900 dark:text-white">Not sure which fits?</span> Describe the outcome you need — the brief takes under a minute.</p>
+    <button type="button" onclick="openHireModal()" class="text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">Start a brief →</button>
+  </div>
+</section>
+
+<!-- ================= 3. PROJECTS ================= -->
+<section id="tab-projects" role="tabpanel" class="hidden">
+  <p class="text-[11px] font-bold tracking-widest uppercase text-emerald-600 dark:text-emerald-400">Projects</p>
+  <h2 class="text-3xl sm:text-4xl font-black tracking-tight mt-1.5">Featured work</h2>
+  <p class="text-sm sm:text-base text-zinc-500 dark:text-zinc-400 mt-2 max-w-2xl leading-relaxed">One flagship platform, two production releases — built, tested, observed and deployed end to end.</p>
+
+  <div class="rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 overflow-hidden mt-8">
+    <div class="bg-zinc-900 text-white p-6 sm:p-8">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-mono text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full">FLAGSHIP</span>
+        <span class="font-mono text-[11px] text-zinc-400">Python 3.12+ · FastAPI / Flask · PostgreSQL · Docker</span>
+      </div>
+      <h3 class="text-2xl sm:text-3xl font-black tracking-tight mt-3">CloudTaskOps <span class="text-zinc-400 font-bold">(v1 &amp; v2.0.0)</span></h3>
+      <p class="text-sm sm:text-[15px] text-zinc-300 mt-2.5 max-w-3xl leading-relaxed">
+        A task-operations platform engineered for reliability: versioned APIs on PostgreSQL, containerized with Docker, guarded by 162 automated tests and clean CI / security gates, and observable end to end with Prometheus, Grafana and Loki. v2.0.0 hardens the platform with Terraform-managed infrastructure and a Kubernetes-ready deployment path — live today as a zero-cost demo on Render.
+      </p>
+      <div class="flex flex-wrap gap-3 mt-6">
+        <a href="https://github.com/mandalbikash52012-oss/CloudTaskOps" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-white text-zinc-900 hover:bg-zinc-200 font-semibold px-5 py-3 rounded-xl text-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6m0-6L10 14M5 5h5M5 5v14h14v-5"/></svg>
+          GitHub Repository
+        </a>
+        <a href="https://cloudtaskops.onrender.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-5 py-3 rounded-xl text-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6m0-6L10 14M5 5h5M5 5v14h14v-5"/></svg>
+          Live Demo — Render
+        </a>
+        <button type="button" onclick="addCloudTaskOpsToVault()" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold px-5 py-3 rounded-xl text-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+          Add to Bikash Vault
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-zinc-200 dark:divide-zinc-800">
+      <div class="p-6 sm:p-8">
+        <p class="font-mono text-[11px] font-bold tracking-widest text-zinc-400 uppercase">v1 — Core Platform</p>
+        <ul class="mt-4 space-y-2.5 text-sm text-zinc-600 dark:text-zinc-300">
+          <li class="flex gap-2.5"><span class="text-emerald-500 font-bold">✓</span> Task operations API on PostgreSQL with clean contracts</li>
+          <li class="flex gap-2.5"><span class="text-emerald-500 font-bold">✓</span> Dockerized from day one — identical dev and prod runs</li>
+          <li class="flex gap-2.5"><span class="text-emerald-500 font-bold">✓</span> Automated test suite and GitHub Actions CI</li>
+        </ul>
+      </div>
+      <div class="p-6 sm:p-8">
+        <p class="font-mono text-[11px] font-bold tracking-widest text-emerald-600 dark:text-emerald-400 uppercase">v2.0.0 — Platform Release</p>
+        <ul class="mt-4 space-y-2.5 text-sm text-zinc-600 dark:text-zinc-300">
+          <li class="flex gap-2.5"><span class="text-emerald-500 font-bold">✓</span> Prometheus metrics, Grafana dashboards, Loki log aggregation</li>
+          <li class="flex gap-2.5"><span class="text-emerald-500 font-bold">✓</span> Terraform IaC on AWS / GCP, Kubernetes-ready manifests</li>
+          <li class="flex gap-2.5"><span class="text-emerald-500 font-bold">✓</span> 162 automated tests, clean CI / security gates, zero-cost Render demo</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <p class="text-[13px] text-zinc-500 dark:text-zinc-400 mt-5 font-mono break-all">
+    github.com/mandalbikash52012-oss/CloudTaskOps · cloudtaskops.onrender.com
+  </p>
+</section>
+
+<!-- ================= 4. BIKASH VAULT ================= -->
+<section id="tab-vault" role="tabpanel" class="hidden">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div class="max-w-2xl">
+      <p class="text-[11px] font-bold tracking-widest uppercase text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        Private Workspace
+      </p>
+      <h2 class="text-3xl sm:text-4xl font-black tracking-tight mt-1.5">Bikash Vault</h2>
+      <p class="text-sm sm:text-base text-zinc-500 dark:text-zinc-400 mt-2 leading-relaxed">Projects, documents, certificates, client work and links — in one searchable place. Entries are stored locally in this browser (localStorage), so the vault works instantly with zero backend setup. Export a JSON backup before clearing browser data.</p>
+    </div>
+    <div class="flex flex-wrap gap-2 shrink-0">
+      <button type="button" onclick="exportVaultJSON()" class="inline-flex items-center gap-2 border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 font-semibold px-4 py-2.5 rounded-xl text-sm transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        Export Backup (JSON)
+      </button>
+      <button type="button" onclick="openVaultModal()" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+        Add Entry
+      </button>
+    </div>
+  </div>
+
+  <!-- Search + categories -->
+  <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 sm:p-5 mt-7">
+    <div class="relative">
+      <svg class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+      <input id="vaultSearch" type="search" oninput="vaultState.query = this.value; renderVault();" placeholder="Search vault entries by title, notes, URL or category…"
+        class="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 pl-11 pr-4 py-3 text-sm placeholder:text-zinc-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition">
+    </div>
+    <div id="vaultCategories" class="flex flex-wrap gap-2 mt-4"></div>
+    <p id="vaultStats" class="text-[12px] font-mono text-zinc-500 dark:text-zinc-400 mt-4"></p>
+  </div>
+
+  <!-- Entries -->
+  <div id="vaultGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-5"></div>
+
+  <div id="vaultEmpty" class="hidden rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-700 p-10 text-center mt-5">
+    <div class="w-12 h-12 mx-auto rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-400 mb-4">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+    </div>
+    <p id="vaultEmptyTitle" class="font-bold">No entries here yet</p>
+    <p id="vaultEmptyText" class="text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 max-w-sm mx-auto">Add your first project, document, certificate or link — it stays in this browser until you export a backup.</p>
+    <button type="button" onclick="openVaultModal()" class="mt-5 inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition">Add Entry</button>
+  </div>
+
+  <p class="text-[12px] text-zinc-400 dark:text-zinc-500 mt-6 font-mono leading-relaxed">
+    Storage: localStorage (this browser, this device). Tip: use “Export Backup (JSON)” regularly — clearing site data removes the vault.
+  </p>
+</section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="border-t border-zinc-200 dark:border-zinc-800 mt-4">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <p class="font-extrabold tracking-tight">Bikash Labs</p>
+      <p class="text-[12.5px] text-zinc-500 dark:text-zinc-400 mt-0.5">Bikash Mandal · Applied AI &amp; Cloud/DevOps Engineer</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
+      <a href="https://github.com/mandalbikash52012-oss/CloudTaskOps" target="_blank" rel="noopener noreferrer" class="text-zinc-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition">GitHub</a>
+      <a href="https://cloudtaskops.onrender.com" target="_blank" rel="noopener noreferrer" class="text-zinc-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition">Live Demo</a>
+      <button type="button" onclick="showTab('vault')" class="text-zinc-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition">Bikash Vault</button>
+      <span class="text-[12px] font-mono text-zinc-400 dark:text-zinc-500">© <span id="year"></span> Bikash Labs</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= HIRE / CONTACT MODAL ================= -->
+<div id="hireModal" class="modal-hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="hireModalTitle">
+  <div class="modal-backdrop absolute inset-0 bg-black/60 backdrop-blur-[2px]" onclick="closeHireModal()"></div>
+  <div class="modal-panel relative w-full sm:max-w-lg max-h-[92vh] overflow-y-auto bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl">
+    <div class="flex items-start justify-between gap-4 p-6 pb-0">
+      <div>
+        <h3 id="hireModalTitle" class="text-xl font-extrabold tracking-tight">Contact / Hire Me</h3>
+        <p class="text-[13px] text-zinc-500 dark:text-zinc-400 mt-1">Fill this in — we format a clean inquiry brief and copy it to your clipboard. Paste it into any email or message.</p>
+      </div>
+      <button type="button" onclick="closeHireModal()" aria-label="Close" class="shrink-0 w-9 h-9 rounded-full border border-zinc-300 dark:border-zinc-700 flex items-center justify-center hover:border-zinc-500 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <form id="hireForm" class="p-6 space-y-4" novalidate>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="hireName" class="block text-[12px] font-bold tracking-wide uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Your name *</label>
+          <input id="hireName" type="text" required placeholder="Full name" class="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition">
+        </div>
+        <div>
+          <label for="hireEmail" class="block text-[12px] font-bold tracking-wide uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Email *</label>
+          <input id="hireEmail" type="email" required placeholder="you@company.com" class="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition">
+        </div>
+      </div>
+      <div>
+        <label for="hireService" class="block text-[12px] font-bold tracking-wide uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Service needed</label>
+        <select id="hireService" class="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition">
+          <option>Applied AI &amp; GenAI Solutions</option>
+          <option>Cloud &amp; DevOps Engineering</option>
+          <option>Backend APIs &amp; Observability</option>
+          <option>Something else / not sure yet</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="hireTimeline" class="block text-[12px] font-bold tracking-wide uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Timeline</label>
+          <select id="hireTimeline" class="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition">
+            <option>Flexible</option>
+            <option>Within 2 weeks</option>
+            <option>Within a month</option>
+            <option>1–3 months</option>
+            <option>Exploring options</option>
+          </select>
+        </div>
+        <div>
+          <label for="hireBudget" class="block text-[12px] font-bold tracking-wide uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Budget range (optional)</label>
+          <select id="hireBudget" class="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition">
+            <option value="">Prefer not to say</option>
+            <option>Under $1k</option>
+            <option>$1k – $5k</option>
+            <option>$5k – $15k</option>
+            <option>$15k+</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label for="hireDetails" class="block text-[12px] font-bold tracking-wide uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Project details *</label>
+        <textarea id="hireDetails" rows="4" required placeholder="What are you building? Goals, current stack, deadlines, links…" class="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm placeholder:text-zinc-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition resize-y"></textarea>
+      </div>
+      <p id="hireError" class="hidden text-sm font-medium text-red-600 dark:text-red-400"></p>
+      <div id="hireResultWrap" class="hidden">
+        <label for="hireBrief" class="block text-[12px] font-bold tracking-wide uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Your inquiry brief</label>
+        <textarea id="hireBrief" rows="9" readonly class="w-full rounded-xl border border-emerald-500/50 bg-emerald-50 dark:bg-emerald-500/10 px-3.5 py-2.5 text-[12.5px] font-mono leading-relaxed resize-y"></textarea>
+        <p id="hireStatus" class="text-[13px] font-medium text-emerald-700 dark:text-emerald-400 mt-2"></p>
+      </div>
+      <button type="submit" class="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-5 py-3 rounded-xl text-sm transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Format &amp; Copy Inquiry Brief
+      </button>
+      <p class="text-[12px] text-zinc-400 text-center">No account needed. The brief is copied locally — nothing is sent anywhere automatically.</p>
+    </form>
+  </div>
+</div>
+
+<!-- ================= VAULT ADD/EDIT MODAL ================= -->
+<div id="vaultModal" class="modal-hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="vaultModalTitle">
+  <div class="modal-backdrop absolute inset-0 bg-black/60 backdrop-blur-[2px]" onclick="closeVaultModal()"></div>
+  <div class="modal-panel relative w-full sm:max-w-lg max-h-[92vh] overflow-y-auto bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl">
+    <div class="flex items-start justify-between gap-4 p-6 pb-0">
+      <div>
+        <h3 id="vaultModalTitle" class="text-xl font-extrabold tracking-tight">Add Vault Entry</h3>
+        <p class="text-[13px] text-zinc-500 dark:text-zinc-400 mt-1">Saved instantly to this browser’s localStorage.</p>
+      </div>
+      <button type="button" onclick="closeVaultModal()" aria-label="Close" class="shrink-0 w-9 h-9 rounded-full border border-zinc-300 dark:border-zinc-700 flex items-center justify-center hover:border-zinc-500 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <form id="vaultForm" class="p-6 space-y-4" novalidate>
+      <input type="hidden" id="vaultEditId" value="">
+      <div>
+        <label for="vaultTitle" class="block text-[12px] font-bold tracking-wide uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Title *</label>
+        <input id="vaultTitle" type="text" required placeholder="e.g. CloudTaskOps — Live Demo" class="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm placeholder:text-zinc-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition">
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="vaultCategory" class="block text-[12px] font-bold tracking-wide uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Category *</label>
+          <select id="vaultCategory" class="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition">
+            <option>Projects</option>
+            <option>Documents</option>
+            <option>Certificates</option>
+            <option>Client Work</option>
+            <option>Links</option>
+            <option>Notes</option>
+          </select>
+        </div>
+        <label class="flex items-end gap-2.5 pb-2.5 cursor-pointer select-none">
+          <input id="vaultPinned" type="checkbox" class="w-4 h-4 accent-emerald-600">
+          <span class="text-sm font-medium">Pin this entry</span>
+        </label>
+      </div>
+      <div>
+        <label for="vaultUrl" class="block text-[12px] font-bold tracking-wide uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">URL (optional)</label>
+        <input id="vaultUrl" type="url" placeholder="https://…" class="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm placeholder:text-zinc-400 font-mono focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition">
+      </div>
+      <div>
+        <label for="vaultNotes" class="block text-[12px] font-bold tracking-wide uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">Notes / description</label>
+        <textarea id="vaultNotes" rows="4" placeholder="What is this? Key dates, credential IDs, context…" class="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-3.5 py-2.5 text-sm placeholder:text-zinc-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition resize-y"></textarea>
+      </div>
+      <p id="vaultError" class="hidden text-sm font-medium text-red-600 dark:text-red-400"></p>
+      <div class="flex gap-3 pt-1">
+        <button type="button" onclick="closeVaultModal()" class="flex-1 border border-zinc-300 dark:border-zinc-700 hover:border-zinc-500 font-semibold px-4 py-2.5 rounded-xl text-sm transition">Cancel</button>
+        <button type="submit" id="vaultSaveBtn" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition">Save Entry</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= DELETE CONFIRM MODAL ================= -->
+<div id="deleteModal" class="modal-hidden fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+  <div class="modal-backdrop absolute inset-0 bg-black/60 backdrop-blur-[2px]" onclick="closeDeleteModal()"></div>
+  <div class="modal-panel relative w-full max-w-sm bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl shadow-2xl p-6">
+    <h3 id="deleteModalTitle" class="text-lg font-extrabold tracking-tight">Delete this entry?</h3>
+    <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-2 leading-relaxed"><span id="deleteItemName" class="font-semibold text-zinc-900 dark:text-white"></span> will be permanently removed from this browser. This cannot be undone — export a backup first if unsure.</p>
+    <div class="flex gap-3 mt-6">
+      <button type="button" onclick="closeDeleteModal()" class="flex-1 border border-zinc-300 dark:border-zinc-700 hover:border-zinc-500 font-semibold px-4 py-2.5 rounded-xl text-sm transition">Keep it</button>
+      <button type="button" onclick="confirmDeleteVaultEntry()" class="flex-1 bg-red-600 hover:bg-red-500 text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div id="toastWrap" class="fixed bottom-4 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-5 z-[70] flex flex-col gap-2 items-center sm:items-end w-[calc(100%-2rem)] sm:w-auto max-w-sm pointer-events-none"></div>
+
+<script>
+/* ============================================================
+   Bikash Labs — single-file app logic
+   Tabs · Theme · Hire brief · Bikash Vault (localStorage CRUD)
+   ============================================================ */
+
+/* ---------- Theme ---------- */
+function toggleTheme() {
+  var isDark = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('bikashlabs_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+}
+
+/* ---------- Tabbed SPA navigation ---------- */
+var TAB_IDS = ['overview', 'services', 'projects', 'vault'];
+function showTab(id) {
+  if (TAB_IDS.indexOf(id) === -1) id = 'overview';
+  TAB_IDS.forEach(function (t) {
+    var panel = document.getElementById('tab-' + t);
+    if (panel) panel.classList.toggle('hidden', t !== id);
+  });
+  document.querySelectorAll('[data-tab]').forEach(function (btn) {
+    var active = btn.getAttribute('data-tab') === id;
+    btn.classList.toggle('tab-active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  try {
+    if (history.replaceState) history.replaceState(null, '', '#' + id);
+    else location.hash = id;
+  } catch (e) {}
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+window.addEventListener('hashchange', function () {
+  var h = (location.hash || '').replace('#', '');
+  if (TAB_IDS.indexOf(h) !== -1) showTab(h);
+});
+
+/* ---------- Toast ---------- */
+function showToast(message, tone) {
+  var wrap = document.getElementById('toastWrap');
+  if (!wrap) return;
+  var el = document.createElement('div');
+  el.className = 'toast pointer-events-auto flex items-start gap-2.5 rounded-2xl px-4 py-3 shadow-xl border text-sm font-medium w-full sm:w-auto ' +
+    (tone === 'error'
+      ? 'bg-red-600 text-white border-red-500'
+      : 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 border-zinc-700 dark:border-zinc-200');
+  el.innerHTML = '<span class="mt-0.5 shrink-0">' + (tone === 'error'
+    ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8v5m0 3h.01"/></svg>'
+    : '<svg class="w-4 h-4 text-emerald-400 dark:text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"/></svg>')
+    + '</span><span>' + escapeHTML(message) + '</span>';
+  wrap.appendChild(el);
+  setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3600);
+}
+
+/* ---------- Helpers ---------- */
+function escapeHTML(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function makeId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+}
+function formatDate(iso) {
+  try {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  } catch (e) { return ''; }
+}
+/* Copy text — Clipboard API with textarea fallback (works on file:// too) */
+function copyText(text, onDone) {
+  function fallback() {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      onDone(ok);
+    } catch (e) { onDone(false); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { onDone(true); }, function () { fallback(); });
+  } else { fallback(); }
+}
+function openModal(id) {
+  var m = document.getElementById(id);
+  if (m) { m.classList.remove('modal-hidden'); document.body.style.overflow = 'hidden'; }
+}
+function closeModal(id) {
+  var m = document.getElementById(id);
+  if (m) { m.classList.add('modal-hidden'); }
+  var othersOpen = ['hireModal', 'vaultModal', 'deleteModal'].some(function (mid) {
+    var el = document.getElementById(mid);
+    return el && !el.classList.contains('modal-hidden');
+  });
+  document.body.style.overflow = othersOpen ? 'hidden' : '';
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') { closeHireModal(); closeVaultModal(); closeDeleteModal(); }
+});
+
+/* ---------- Hire / Contact modal ---------- */
+function openHireModal(service) {
+  closeModal('hireModal'); /* resets scroll-lock bookkeeping */
+  var sel = document.getElementById('hireService');
+  if (service && sel) {
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].text === service) { sel.selectedIndex = i; break; }
+    }
+  }
+  openModal('hireModal');
+  setTimeout(function () { var n = document.getElementById('hireName'); if (n) n.focus(); }, 80);
+}
+function closeHireModal() { closeModal('hireModal'); }
+
+document.getElementById('hireForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var name = document.getElementById('hireName').value.trim();
+  var email = document.getElementById('hireEmail').value.trim();
+  var service = document.getElementById('hireService').value;
+  var timeline = document.getElementById('hireTimeline').value;
+  var budget = document.getElementById('hireBudget').value;
+  var details = document.getElementById('hireDetails').value.trim();
+  var err = document.getElementById('hireError');
+
+  function fail(msg) { err.textContent = msg; err.classList.remove('hidden'); }
+  err.classList.add('hidden');
+  if (!name) { fail('Please add your name.'); document.getElementById('hireName').focus(); return; }
+  if (!email || email.indexOf('@') === -1) { fail('Please add a valid email so Bikash can reply.'); document.getElementById('hireEmail').focus(); return; }
+  if (!details) { fail('Please add a few project details.'); document.getElementById('hireDetails').focus(); return; }
+
+  var brief =
+    'New inquiry — Bikash Labs\n' +
+    '----------------------------------------\n' +
+    'Name: ' + name + '\n' +
+    'Email: ' + email + '\n' +
+    'Service: ' + service + '\n' +
+    'Timeline: ' + timeline + '\n' +
+    'Budget range: ' + (budget || 'Not specified') + '\n' +
+    'Project details:\n' + details + '\n' +
+    '----------------------------------------\n' +
+    'Submitted: ' + new Date().toLocaleString() + '\n' +
+    'Found via: Bikash Labs website (bikash-labs/index.html)';
+
+  document.getElementById('hireBrief').value = brief;
+  document.getElementById('hireResultWrap').classList.remove('hidden');
+  var status = document.getElementById('hireStatus');
+
+  copyText(brief, function (ok) {
+    if (ok) {
+      status.textContent = 'Copied to clipboard — paste it into an email or message to Bikash Mandal.';
+      showToast('Inquiry brief copied to clipboard.');
+    } else {
+      status.textContent = 'Clipboard access was blocked — select the brief above and copy it manually.';
+      var briefTa = document.getElementById('hireBrief');
+      briefTa.focus(); briefTa.select();
+      showToast('Brief ready — copy it manually from the box.', 'error');
+    }
+  });
+});
+
+/* ============================================================
+   BIKASH VAULT — storage layer
+   ------------------------------------------------------------
+   DEFAULT (active): localStorage — works immediately when this
+   file is opened locally (file://) with zero backend setup.
+
+   OPTIONAL LATER — Firebase Auth + Firestore:
+     1. Add the Firebase SDK scripts + your web config below.
+     2. Sign the user in (e.g. Google / email+password Auth).
+     3. Replace loadVault()/saveVault() bodies with Firestore
+        calls on users/{uid}/vaultItems, keeping the same
+        { id, title, category, url, notes, pinned, createdAt,
+          updatedAt } shape so the UI code stays untouched.
+     4. Keep the localStorage path as an offline cache/fallback.
+   A disabled sketch lives at the bottom of this script.
+   ============================================================ */
+var VAULT_KEY = 'bikashlabs_vault_v1';
+var VAULT_SEED_KEY = 'bikashlabs_vault_seeded_v1';
+var VAULT_CATEGORIES = ['All', 'Projects', 'Documents', 'Certificates', 'Client Work', 'Links', 'Notes'];
+var vaultState = { items: [], category: 'All', query: '', pendingDeleteId: null };
+
+function seedVault() {
+  var now = new Date().toISOString();
+  return [
+    { id: makeId(), title: 'CloudTaskOps — GitHub Repository', category: 'Projects', url: 'https://github.com/mandalbikash52012-oss/CloudTaskOps', notes: 'Flagship platform source (v1 & v2.0.0) — FastAPI/Flask, PostgreSQL, Docker, Prometheus/Grafana/Loki, Terraform, Kubernetes-ready. 162 automated tests, clean CI/security gates.', pinned: true, createdAt: now, updatedAt: now },
+    { id: makeId(), title: 'CloudTaskOps — Live Demo (Render)', category: 'Projects', url: 'https://cloudtaskops.onrender.com', notes: 'Zero-cost live demo of CloudTaskOps v2.0.0 on Render. Open it in one click — no setup needed.', pinned: true, createdAt: now, updatedAt: now },
+    { id: makeId(), title: 'GitHub Profile', category: 'Links', url: 'https://github.com/mandalbikash52012-oss', notes: 'Bikash Mandal on GitHub — CloudTaskOps and platform work.', pinned: false, createdAt: now, updatedAt: now },
+    { id: makeId(), title: 'Resume — Notes', category: 'Documents', url: '', notes: 'Bikash Mandal · Applied AI & Cloud/DevOps Engineer. Highlights: CloudTaskOps v2.0.0 (162 automated tests, CI/security gates, Prometheus/Grafana/Loki, Terraform, Render demo). Keep this entry updated with the latest resume version and link.', pinned: false, createdAt: now, updatedAt: now },
+    { id: makeId(), title: 'Coursera Certificates', category: 'Certificates', url: '', notes: 'Completed Coursera certificates — add each credential URL/ID here as entries via Edit so they are searchable and exportable with your backup.', pinned: false, createdAt: now, updatedAt: now }
+  ];
+}
+
+function loadVault() {
+  try {
+    var raw = localStorage.getItem(VAULT_KEY);
+    var seeded = localStorage.getItem(VAULT_SEED_KEY);
+    if (raw && seeded) {
+      var parsed = JSON.parse(raw);
+      vaultState.items = Array.isArray(parsed) ? parsed : [];
+      return;
+    }
+    if (raw && !seeded) {
+      /* Pre-existing data without flag: keep it, mark seeded. */
+      var existing = JSON.parse(raw);
+      vaultState.items = Array.isArray(existing) ? existing : [];
+      localStorage.setItem(VAULT_SEED_KEY, '1');
+      return;
+    }
+  } catch (e) { /* fall through to seeding */ }
+  vaultState.items = seedVault();
+  saveVault();
+  try { localStorage.setItem(VAULT_SEED_KEY, '1'); } catch (e) {}
+}
+
+function saveVault() {
+  try { localStorage.setItem(VAULT_KEY, JSON.stringify(vaultState.items)); }
+  catch (e) { showToast('Could not save — browser storage is unavailable or full.', 'error'); }
+  /* OPTIONAL Firebase hook: syncVaultToFirestore(vaultState.items); */
+}
+
+/* ---------- Vault rendering ---------- */
+function renderCategoryPills() {
+  var wrap = document.getElementById('vaultCategories');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  VAULT_CATEGORIES.forEach(function (cat) {
+    var count = cat === 'All' ? vaultState.items.length : vaultState.items.filter(function (i) { return i.category === cat; }).length;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = cat + (count ? ' (' + count + ')' : '');
+    btn.className = 'cat-btn px-3.5 py-1.5 rounded-full text-[13px] font-semibold border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-emerald-500 transition' + (vaultState.category === cat ? ' cat-active' : '');
+    btn.addEventListener('click', function () { vaultState.category = cat; renderVault(); });
+    wrap.appendChild(btn);
+  });
+}
+
+function filteredVaultItems() {
+  var q = (vaultState.query || '').trim().toLowerCase();
+  var list = vaultState.items.filter(function (item) {
+    if (vaultState.category !== 'All' && item.category !== vaultState.category) return false;
+    if (!q) return true;
+    var hay = ((item.title || '') + ' ' + (item.notes || '') + ' ' + (item.url || '') + ' ' + (item.category || '')).toLowerCase();
+    return hay.indexOf(q) !== -1;
+  });
+  list.sort(function (a, b) {
+    if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+    return new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt);
+  });
+  return list;
+}
+
+var CAT_STYLES = {
+  'Projects': 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30',
+  'Documents': 'bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-500/30',
+  'Certificates': 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30',
+  'Client Work': 'bg-violet-50 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-500/30',
+  'Links': 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700',
+  'Notes': 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700'
+};
+
+function renderVault() {
+  renderCategoryPills();
+  var grid = document.getElementById('vaultGrid');
+  var empty = document.getElementById('vaultEmpty');
+  var stats = document.getElementById('vaultStats');
+  var items = filteredVaultItems();
+  var pinnedCount = vaultState.items.filter(function (i) { return i.pinned; }).length;
+
+  if (stats) stats.textContent = vaultState.items.length + ' entries · ' + pinnedCount + ' pinned · showing ' + items.length + (vaultState.query ? ' for “' + vaultState.query.trim() + '”' : '');
+
+  grid.innerHTML = '';
+  if (!items.length) {
+    empty.classList.remove('hidden');
+    var hasItems = vaultState.items.length > 0;
+    document.getElementById('vaultEmptyTitle').textContent = hasItems ? 'Nothing matches that filter' : 'No entries here yet';
+    document.getElementById('vaultEmptyText').textContent = hasItems
+      ? 'Try a different category or clear your search.'
+      : 'Add your first project, document, certificate or link — it stays in this browser until you export a backup.';
+    return;
+  }
+  empty.classList.add('hidden');
+
+  items.forEach(function (item) {
+    var card = document.createElement('article');
+    card.className = 'rounded-2xl bg-white dark:bg-zinc-900 border ' + (item.pinned ? 'border-emerald-500/60 dark:border-emerald-500/50' : 'border-zinc-200 dark:border-zinc-800') + ' p-5 flex flex-col';
+
+    var domain = '';
+    if (item.url) { try { domain = new URL(item.url).hostname.replace(/^www\./, ''); } catch (e) { domain = item.url; } }
+
+    card.innerHTML =
+      '<div class="flex items-start justify-between gap-2">' +
+        '<span class="text-[11px] font-bold px-2.5 py-1 rounded-full border ' + (CAT_STYLES[item.category] || CAT_STYLES['Notes']) + '">' + escapeHTML(item.category) + '</span>' +
+        (item.pinned ? '<span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400"><svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 2.4 1.2 4.6 3 6l-1 7 5-3 5 3-1-7c1.8-1.4 3-3.6 3-6a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg> PINNED</span>' : '') +
+      '</div>' +
+      '<h3 class="font-extrabold tracking-tight text-[15px] leading-snug mt-3">' + escapeHTML(item.title) + '</h3>' +
+      (domain ? '<p class="font-mono text-[11.5px] text-zinc-400 mt-1 truncate">' + escapeHTML(domain) + '</p>' : '') +
+      (item.notes ? '<p class="text-[13px] text-zinc-500 dark:text-zinc-400 leading-relaxed mt-2 flex-1">' + escapeHTML(item.notes) + '</p>' : '<p class="text-[13px] text-zinc-400 italic mt-2 flex-1">No notes yet.</p>') +
+      '<p class="text-[11px] font-mono text-zinc-400 mt-3">Updated ' + escapeHTML(formatDate(item.updatedAt || item.createdAt)) + '</p>' +
+      '<div class="flex flex-wrap gap-1.5 mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800">' +
+        (item.url
+          ? '<a href="' + escapeHTML(item.url) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg transition">Open ↗</a>' +
+            '<button type="button" data-action="copy" data-id="' + escapeHTML(item.id) + '" class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold border border-zinc-300 dark:border-zinc-700 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 px-3 py-1.5 rounded-lg transition">Copy URL</button>'
+          : '<span class="inline-flex items-center text-[12.5px] font-medium text-zinc-400 border border-dashed border-zinc-300 dark:border-zinc-700 px-3 py-1.5 rounded-lg">No URL saved</span>') +
+        '<button type="button" data-action="pin" data-id="' + escapeHTML(item.id) + '" class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold border border-zinc-300 dark:border-zinc-700 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 px-3 py-1.5 rounded-lg transition">' + (item.pinned ? 'Unpin' : 'Pin') + '</button>' +
+        '<button type="button" data-action="edit" data-id="' + escapeHTML(item.id) + '" class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold border border-zinc-300 dark:border-zinc-700 hover:border-zinc-500 px-3 py-1.5 rounded-lg transition">Edit</button>' +
+        '<button type="button" data-action="delete" data-id="' + escapeHTML(item.id) + '" class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold border border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 px-3 py-1.5 rounded-lg transition ml-auto">Delete</button>' +
+      '</div>';
+    grid.appendChild(card);
+  });
+}
+
+/* Card actions (event delegation) */
+document.getElementById('vaultGrid').addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  var id = btn.getAttribute('data-id');
+  var action = btn.getAttribute('data-action');
+  var item = vaultState.items.find(function (i) { return i.id === id; });
+  if (!item) return;
+
+  if (action === 'pin') {
+    item.pinned = !item.pinned;
+    item.updatedAt = new Date().toISOString();
+    saveVault(); renderVault();
+    showToast(item.pinned ? 'Pinned: ' + item.title : 'Unpinned: ' + item.title);
+  } else if (action === 'copy') {
+    copyText(item.url || '', function (ok) {
+      showToast(ok ? 'URL copied: ' + item.title : 'Could not copy — open the entry and copy the URL manually.', ok ? 'success' : 'error');
+    });
+  } else if (action === 'edit') {
+    openVaultModal(item);
+  } else if (action === 'delete') {
+    vaultState.pendingDeleteId = id;
+    document.getElementById('deleteItemName').textContent = '“' + item.title + '”';
+    openModal('deleteModal');
+  }
+});
+
+/* ---------- Vault add / edit ---------- */
+function openVaultModal(item) {
+  var isEdit = !!item;
+  document.getElementById('vaultModalTitle').textContent = isEdit ? 'Edit Vault Entry' : 'Add Vault Entry';
+  document.getElementById('vaultSaveBtn').textContent = isEdit ? 'Save Changes' : 'Save Entry';
+  document.getElementById('vaultEditId').value = isEdit ? item.id : '';
+  document.getElementById('vaultTitle').value = isEdit ? (item.title || '') : '';
+  document.getElementById('vaultCategory').value = isEdit ? (item.category || 'Projects') : 'Projects';
+  document.getElementById('vaultUrl').value = isEdit ? (item.url || '') : '';
+  document.getElementById('vaultNotes').value = isEdit ? (item.notes || '') : '';
+  document.getElementById('vaultPinned').checked = isEdit ? !!item.pinned : false;
+  document.getElementById('vaultError').classList.add('hidden');
+  openModal('vaultModal');
+  setTimeout(function () { var t = document.getElementById('vaultTitle'); if (t) t.focus(); }, 80);
+}
+function closeVaultModal() { closeModal('vaultModal'); }
+
+document.getElementById('vaultForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var title = document.getElementById('vaultTitle').value.trim();
+  var category = document.getElementById('vaultCategory').value;
+  var url = document.getElementById('vaultUrl').value.trim();
+  var notes = document.getElementById('vaultNotes').value.trim();
+  var pinned = document.getElementById('vaultPinned').checked;
+  var editId = document.getElementById('vaultEditId').value;
+  var err = document.getElementById('vaultError');
+
+  function fail(msg) { err.textContent = msg; err.classList.remove('hidden'); }
+  err.classList.add('hidden');
+
+  if (!title) { fail('Please add a title.'); document.getElementById('vaultTitle').focus(); return; }
+  if (url && !/^https?:\/\//i.test(url)) { fail('URLs should start with https:// (or leave the field empty).'); document.getElementById('vaultUrl').focus(); return; }
+
+  var now = new Date().toISOString();
+  if (editId) {
+    var existing = vaultState.items.find(function (i) { return i.id === editId; });
+    if (existing) {
+      existing.title = title; existing.category = category; existing.url = url;
+      existing.notes = notes; existing.pinned = pinned; existing.updatedAt = now;
+    }
+    saveVault(); renderVault(); closeVaultModal();
+    showToast('Entry updated: ' + title);
+  } else {
+    vaultState.items.unshift({ id: makeId(), title: title, category: category, url: url, notes: notes, pinned: pinned, createdAt: now, updatedAt: now });
+    saveVault(); renderVault(); closeVaultModal();
+    vaultState.category = 'All';
+    var s = document.getElementById('vaultSearch'); if (s) { s.value = ''; vaultState.query = ''; renderVault(); }
+    showToast('Entry added to vault: ' + title);
+  }
+});
+
+/* ---------- Vault delete ---------- */
+function closeDeleteModal() { closeModal('deleteModal'); vaultState.pendingDeleteId = null; }
+function confirmDeleteVaultEntry() {
+  var id = vaultState.pendingDeleteId;
+  var item = vaultState.items.find(function (i) { return i.id === id; });
+  vaultState.items = vaultState.items.filter(function (i) { return i.id !== id; });
+  saveVault(); renderVault();
+  closeModal('deleteModal');
+  vaultState.pendingDeleteId = null;
+  showToast('Deleted' + (item ? ': ' + item.title : ''));
+}
+
+/* ---------- Projects → Vault ---------- */
+function addCloudTaskOpsToVault() {
+  var url = 'https://github.com/mandalbikash52012-oss/CloudTaskOps';
+  var existing = vaultState.items.find(function (i) { return (i.url || '') === url; });
+  if (existing) {
+    existing.pinned = true;
+    saveVault();
+    vaultState.category = 'All'; vaultState.query = '';
+    var s = document.getElementById('vaultSearch'); if (s) s.value = '';
+    renderVault(); showTab('vault');
+    showToast('CloudTaskOps is already in your vault — pinned and shown.');
+    return;
+  }
+  var now = new Date().toISOString();
+  vaultState.items.unshift({
+    id: makeId(),
+    title: 'CloudTaskOps (v1 & v2.0.0)',
+    category: 'Projects',
+    url: url,
+    notes: 'Flagship platform — v1 core + v2.0.0 platform release. Live demo: https://cloudtaskops.onrender.com · 162 automated tests · Docker, Prometheus/Grafana/Loki, Terraform, Kubernetes-ready, GitHub Actions CI.',
+    pinned: true, createdAt: now, updatedAt: now
+  });
+  saveVault();
+  vaultState.category = 'All'; vaultState.query = '';
+  var s2 = document.getElementById('vaultSearch'); if (s2) s2.value = '';
+  renderVault(); showTab('vault');
+  showToast('CloudTaskOps added to Bikash Vault.');
+}
+
+/* ---------- Export backup (JSON) ---------- */
+function exportVaultJSON() {
+  var payload = {
+    app: 'Bikash Labs — Bikash Vault',
+    exportedAt: new Date().toISOString(),
+    version: 1,
+    count: vaultState.items.length,
+    items: vaultState.items
+  };
+  var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  var stamp = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = 'bikash-vault-backup-' + stamp + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 800);
+  showToast('Vault backup exported (' + vaultState.items.length + ' entries).');
+}
+
+/* ============================================================
+   OPTIONAL — Firebase Auth + Firestore (disabled sketch)
+   ------------------------------------------------------------
+   To enable later:
+     1) Add Firebase SDK <script> tags + your firebaseConfig.
+     2) Initialize Auth; sign in with Google or email/password.
+     3) On sign-in, load users/{uid}/vaultItems into
+        vaultState.items and call renderVault() (replace the
+        localStorage branch in loadVault()).
+     4) Implement syncVaultToFirestore(items) below to write
+        each item to Firestore; call it from saveVault().
+   The sketch is intentionally inert — no network calls happen
+   until you wire it up, so the page works fully offline/local.
+   ============================================================
+   var firebaseConfig = { apiKey: '', authDomain: '', projectId: '', appId: '' };
+   function syncVaultToFirestore(items) { return Promise.resolve(false); }
+*/
+
+/* ---------- Init ---------- */
+document.getElementById('year').textContent = new Date().getFullYear();
+loadVault();
+renderVault();
+(function initTabFromHash() {
+  var h = (location.hash || '').replace('#', '');
+  showTab(TAB_IDS.indexOf(h) !== -1 ? h : 'overview');
+})();
+</script>
+</body>
+</html>
