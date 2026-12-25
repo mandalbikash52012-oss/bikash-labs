@@ -569,14 +569,14 @@
 <button type="button" id="aiChatFab" aria-expanded="false" aria-controls="aiChatPanel" onclick="openAiChat()"
   class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-[80] inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold pl-4 pr-5 py-3 rounded-full shadow-xl shadow-emerald-600/25 text-sm transition active:scale-95">
   <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4L12 3Zm7 11 .8 2 2.2.6-2.2.6L21 19l-.8-1.8-2.2-.6 2.2-.6L21 14ZM5 16l.7 1.8L7.5 18.4l-1.8.6L5 20.8l-.7-1.8-1.8-.6 1.8-.6L5 16Z"/></svg>
-  <span>Ask Bikash AI</span>
+  <span>Ask OpsPilot</span>
 </button>
 
-<div id="aiChatPanel" role="dialog" aria-label="Bikash AI chat" class="ai-panel hidden fixed z-[80] flex-col bottom-4 right-4 sm:bottom-5 sm:right-5 left-4 sm:left-auto sm:w-[380px] max-w-[380px] mx-auto sm:mx-0 overflow-hidden rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl" style="height:min(640px,calc(100dvh - 2rem))">
+<div id="aiChatPanel" role="dialog" aria-label="OpsPilot chat" class="ai-panel hidden fixed z-[80] flex-col bottom-4 right-4 sm:bottom-5 sm:right-5 left-4 sm:left-auto sm:w-[380px] max-w-[380px] mx-auto sm:mx-0 overflow-hidden rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl" style="height:min(640px,calc(100dvh - 2rem))">
   <div class="flex items-center gap-3 px-4 py-3.5 bg-zinc-900 text-white shrink-0">
     <span class="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center font-mono font-bold text-xs shrink-0" aria-hidden="true">AI</span>
     <div class="flex-1 min-w-0">
-      <h3 class="font-bold tracking-tight text-[15px] leading-tight truncate">Bikash AI <span class="font-medium text-zinc-400">· Portfolio &amp; Ops Agent</span></h3>
+      <h3 class="font-bold tracking-tight text-[15px] leading-tight truncate">OpsPilot <span class="font-medium text-zinc-400">· Bikash Labs Agent</span></h3>
       <span id="aiStatusBadge" class="inline-flex items-center gap-1.5 mt-1 text-[11px] font-semibold bg-white/10 border border-white/15 text-zinc-200 px-2 py-0.5 rounded-full">
         <span id="aiStatusDot" class="w-1.5 h-1.5 rounded-full" style="background:#f59e0b"></span><span id="aiStatusText">Instant Local Engine</span>
       </span>
@@ -595,7 +595,7 @@
 
   <div id="aiTyping" class="hidden px-4 py-2 bg-zinc-50 dark:bg-zinc-950/60 shrink-0">
     <span class="inline-flex items-center gap-2 text-[12px] font-medium text-zinc-500 dark:text-zinc-400">
-      Bikash AI is typing
+      OpsPilot is typing
       <span class="inline-flex items-center gap-1" aria-hidden="true">
         <span class="ai-typing-dot"></span><span class="ai-typing-dot" style="animation-delay:.15s"></span><span class="ai-typing-dot" style="animation-delay:.3s"></span>
       </span>
@@ -614,7 +614,7 @@
   </div>
 
   <form id="aiChatForm" class="p-3 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex gap-2 shrink-0" novalidate>
-    <label class="sr-only" for="aiChatInput">Ask Bikash AI</label>
+    <label class="sr-only" for="aiChatInput">Ask OpsPilot</label>
     <input id="aiChatInput" type="text" autocomplete="off" placeholder="Ask about CloudTaskOps, services, hiring…"
       class="flex-1 min-w-0 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-3.5 py-2.5 text-base sm:text-sm placeholder:text-zinc-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition">
     <button type="submit" aria-label="Send message" class="shrink-0 inline-flex items-center justify-center bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition active:scale-95">Send</button>
@@ -1080,7 +1080,7 @@ function exportVaultJSON() {
   showToast('Vault backup exported (' + vaultState.items.length + ' entries).');
 }
 
-/* ---------- Bikash AI chatbot (Dual-Engine: Cloud proxy → Instant Local) ---------- */
+/* ---------- OpsPilot chatbot (Dual-Engine: Cloud proxy → Instant Local) ---------- */
 var aiHistory = [];
 
 function aiCloudEnabled() {
@@ -1109,7 +1109,7 @@ function appendAiMessage(role, text) {
   wrap.scrollTop = wrap.scrollHeight;
 }
 function aiGreetingText() {
-  return 'Hi, I\'m Bikash AI — Bikash Mandal\'s portfolio & ops agent.\nAsk me about CloudTaskOps v2.0.0, services, the tech stack, or hiring Bikash. I can also switch tabs, search the Vault, open the hire form, and export a Vault backup — try "open projects" or "search vault for CloudTaskOps".';
+  return 'Hi, I\'m OpsPilot — Bikash Mandal\'s portfolio & ops agent.\nAsk me about CloudTaskOps v2.0.0, services, the tech stack, or hiring Bikash. I can also switch tabs, search the Vault, open the hire form, and export a Vault backup — try "open projects" or "search vault for CloudTaskOps".';
 }
 function resetAiChat() {
   aiHistory = [];
