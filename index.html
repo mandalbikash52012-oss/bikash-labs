@@ -578,7 +578,7 @@
     <div class="flex-1 min-w-0">
       <h3 class="font-bold tracking-tight text-[15px] leading-tight truncate">OpsPilot <span class="font-medium text-zinc-400">· Bikash Labs Agent</span></h3>
       <span id="aiStatusBadge" class="inline-flex items-center gap-1.5 mt-1 text-[11px] font-semibold bg-white/10 border border-white/15 text-zinc-200 px-2 py-0.5 rounded-full">
-        <span id="aiStatusDot" class="w-1.5 h-1.5 rounded-full" style="background:#f59e0b"></span><span id="aiStatusText">Instant Local Engine</span>
+        <span id="aiStatusDot" class="w-1.5 h-1.5 rounded-full" style="background:#f59e0b"></span><span id="aiStatusText">Web + Local Engine</span>
       </span>
     </div>
     <button type="button" id="aiClearChat" onclick="clearAiChat()" aria-label="Clear chat" title="Clear chat"
@@ -610,6 +610,7 @@
       <button type="button" class="ai-chip text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition" data-prompt="How do I hire Bikash?">How do I hire Bikash?</button>
       <button type="button" class="ai-chip text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition" data-prompt="Show tech stack">Show tech stack</button>
       <button type="button" class="ai-chip text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition" data-prompt="Search Bikash Vault">Search Bikash Vault</button>
+      <button type="button" class="ai-chip text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition" data-prompt="Search web: Docker">Search web: Docker</button>
     </div>
   </div>
 
@@ -1087,29 +1088,44 @@ function aiCloudEnabled() {
   return !!AI_PROXY_URL && String(AI_PROXY_URL).trim() !== '' && String(AI_PROXY_URL).indexOf('yourname') === -1;
 }
 function setAiStatus(cloud) {
+  var isCloud = cloud === true || cloud === 'cloud';
   var txt = document.getElementById('aiStatusText');
-  if (txt) txt.textContent = cloud ? 'Cloud AI' : 'Instant Local Engine';
+  if (txt) txt.textContent = isCloud ? 'Cloud AI' : 'Web + Local Engine';
   var dot = document.getElementById('aiStatusDot');
-  if (dot) dot.style.background = cloud ? '#10b981' : '#f59e0b';
+  if (dot) dot.style.background = isCloud ? '#10b981' : '#f59e0b';
   var badge = document.getElementById('aiStatusBadge');
-  if (badge) badge.setAttribute('data-mode', cloud ? 'cloud' : 'local');
+  if (badge) badge.setAttribute('data-mode', isCloud ? 'cloud' : 'web-local');
 }
-function appendAiMessage(role, text) {
+function appendAiMessage(role, text, link) {
   var wrap = document.getElementById('aiChatMessages');
   if (!wrap) return;
   var row = document.createElement('div');
   row.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
   var bubble = document.createElement('div');
   bubble.className = role === 'user'
-    ? 'max-w-[85%] bg-emerald-600 text-white rounded-2xl rounded-br-md px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-line shadow-sm'
-    : 'max-w-[85%] bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 rounded-2xl rounded-bl-md px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-line shadow-sm';
-  bubble.textContent = text; /* textContent only — never inject raw HTML from chat/proxy */
+    ? 'max-w-[85%] bg-emerald-600 text-white rounded-2xl rounded-br-md px-3.5 py-2.5 text-sm leading-relaxed shadow-sm'
+    : 'max-w-[85%] bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 rounded-2xl rounded-bl-md px-3.5 py-2.5 text-sm leading-relaxed shadow-sm';
+  var span = document.createElement('span');
+  span.className = 'whitespace-pre-line';
+  span.textContent = text; /* textContent only — never inject raw HTML from chat/proxy/web */
+  bubble.appendChild(span);
+  if (link && link.href) {
+    var a = document.createElement('a');
+    a.href = link.href;
+    a.textContent = link.label || link.href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.className = role === 'user'
+      ? 'block mt-2 font-semibold underline underline-offset-2 text-white'
+      : 'block mt-2 font-semibold underline underline-offset-2 text-emerald-700 dark:text-emerald-400';
+    bubble.appendChild(a);
+  }
   row.appendChild(bubble);
   wrap.appendChild(row);
   wrap.scrollTop = wrap.scrollHeight;
 }
 function aiGreetingText() {
-  return 'Hi, I\'m OpsPilot — Bikash Mandal\'s portfolio & ops agent.\nAsk me about CloudTaskOps v2.0.0, services, the tech stack, or hiring Bikash. I can also switch tabs, search the Vault, open the hire form, and export a Vault backup — try "open projects" or "search vault for CloudTaskOps".';
+  return 'Hi, I\'m OpsPilot — Bikash Mandal\'s portfolio & ops agent.\nAsk me about CloudTaskOps v2.0.0, services, the tech stack, or hiring Bikash. I can also switch tabs, search the Vault, open the hire form, export a Vault backup, search the live web, and do quick math/conversions — try "open projects", "calc 25 * 14", or "Search web: Docker".';
 }
 function resetAiChat() {
   aiHistory = [];
@@ -1154,7 +1170,7 @@ function aiIsActionIntent(text) {
   var l = String(text || '').toLowerCase();
   return /^(clear|reset)(\s+the)?\s+chat\.?$/.test(l.trim())
     || ((/export|download/.test(l)) && (/backup|json|vault/.test(l)))
-    || /\bsearch\b/.test(l)
+    || (/\bsearch\b/.test(l) && /\bvault\b/.test(l))
     || /\b(open|show|go to|switch to|take me to)\b.*\b(projects?|services|vault)\b/.test(l)
     || /\b(open|show|launch|display|bring up)\b.*\b(hire|contact)\b/.test(l);
 }
@@ -1168,7 +1184,227 @@ function extractVaultSearchTerm(original) {
   return term;
 }
 
-/* Instant Local Engine — grounded in Bikash Mandal / Bikash Labs / CloudTaskOps v2.0.0.
+/* ---------- OpsPilot utilities: safe math, conversions, date/time ---------- */
+function formatAiNumber(n, maxDigits) {
+  if (!isFinite(n)) return String(n);
+  var d = (typeof maxDigits === 'number') ? maxDigits : 10;
+  return String(parseFloat(n.toFixed(d)));
+}
+function aiParseMathExpression(expr) {
+  var tokens = []; var i = 0;
+  while (i < expr.length) {
+    var ch = expr.charAt(i);
+    if (ch === ' ' || ch === '\t') { i++; continue; }
+    if ((ch >= '0' && ch <= '9') || ch === '.') {
+      var start = i; var dots = 0;
+      while (i < expr.length && ((expr.charAt(i) >= '0' && expr.charAt(i) <= '9') || expr.charAt(i) === '.')) { if (expr.charAt(i) === '.') dots++; i++; }
+      if (dots > 1) throw new Error('Bad number');
+      var num = parseFloat(expr.slice(start, i));
+      if (isNaN(num)) throw new Error('Bad number');
+      tokens.push({ type: 'num', value: num }); continue;
+    }
+    if (/[a-zA-Z]/.test(ch)) {
+      var s = i;
+      while (i < expr.length && /[a-zA-Z]/.test(expr.charAt(i))) i++;
+      var word = expr.slice(s, i).toLowerCase();
+      if (word === 'pi') tokens.push({ type: 'num', value: Math.PI });
+      else if (word === 'e') tokens.push({ type: 'num', value: Math.E });
+      else if (word === 'x' || word === 'times') tokens.push({ type: 'op', value: '*' });
+      else throw new Error('Unknown token ' + word);
+      continue;
+    }
+    if ('+-*/%^'.indexOf(ch) !== -1) { tokens.push({ type: 'op', value: ch }); i++; continue; }
+    if (ch === '(' || ch === ')') { tokens.push({ type: 'paren', value: ch }); i++; continue; }
+    throw new Error('Bad character');
+  }
+  var pos = 0;
+  function peekTok() { return tokens[pos] || null; }
+  function parseExpr() {
+    var v = parseTerm();
+    while (peekTok() && peekTok().type === 'op' && (peekTok().value === '+' || peekTok().value === '-')) {
+      var op = tokens[pos++].value; var rhs = parseTerm(); v = (op === '+') ? v + rhs : v - rhs;
+    }
+    return v;
+  }
+  function parseTerm() {
+    var v = parseFactor();
+    while (peekTok() && peekTok().type === 'op' && (peekTok().value === '*' || peekTok().value === '/' || peekTok().value === '%')) {
+      var op = tokens[pos++].value; var rhs = parseFactor();
+      if ((op === '/' || op === '%') && rhs === 0) throw new Error('Division by zero');
+      v = (op === '*') ? v * rhs : (op === '/') ? v / rhs : v % rhs;
+    }
+    return v;
+  }
+  function parseFactor() {
+    var t = peekTok();
+    if (t && t.type === 'op' && (t.value === '-' || t.value === '+')) { pos++; var v = parseFactor(); return t.value === '-' ? -v : v; }
+    var base = parsePrimary();
+    if (peekTok() && peekTok().type === 'op' && peekTok().value === '^') { pos++; return Math.pow(base, parseFactor()); }
+    return base;
+  }
+  function parsePrimary() {
+    var t = peekTok();
+    if (!t) throw new Error('Unexpected end');
+    if (t.type === 'num') { pos++; return t.value; }
+    if (t.type === 'paren' && t.value === '(') { pos++; var v = parseExpr(); if (!peekTok() || peekTok().value !== ')') throw new Error('Missing )'); pos++; return v; }
+    throw new Error('Unexpected token');
+  }
+  var result = parseExpr();
+  if (pos !== tokens.length) throw new Error('Unexpected token');
+  if (!isFinite(result)) throw new Error('Non-finite result');
+  return result;
+}
+function aiExtractMathExpression(text) {
+  var t = String(text || '').trim().replace(/\?+$/, '').trim();
+  var m = t.match(/^(?:calc|calculate)\b\s*[:=\-]?\s*(.+)$/i);
+  if (m) return m[1].trim();
+  if (/^[0-9\s.+\-*/()%\^x]+$/i.test(t) && /\d/.test(t) && /[\*\/\%\^]/.test(t)) return t;
+  if (/^\d[\d\s.+\-*/()%\^x]*$/i.test(t) && /\d\s*[-+*/]\s*\d/.test(t)) return t;
+  return null;
+}
+var AI_UNIT_SRC = '(?:°?[cf]|kilometers?|kilometres?|km|miles?|mi|kilograms?|kg|pounds?|lbs?|centimeters?|centimetres?|cm|inches|inch|in|celsius|fahrenheit)';
+function aiCanonicalUnit(u) {
+  if (!u) return null;
+  var x = String(u).toLowerCase().replace(/°/g, '').replace(/\s+/g, '').trim();
+  var map = { km: 'km', kilometer: 'km', kilometers: 'km', kilometre: 'km', kilometres: 'km', mi: 'mi', mile: 'mi', miles: 'mi', kg: 'kg', kilogram: 'kg', kilograms: 'kg', lb: 'lb', lbs: 'lb', pound: 'lb', pounds: 'lb', c: 'c', celsius: 'c', f: 'f', fahrenheit: 'f', cm: 'cm', centimeter: 'cm', centimeters: 'cm', centimetre: 'cm', centimetres: 'cm', in: 'in', inch: 'in', inches: 'in' };
+  return map[x] || null;
+}
+function aiParseConversion(text) {
+  var l = String(text || '').toLowerCase();
+  var value = null, from = null, to = null, m = null;
+  var reFwd = new RegExp('(-?\\d+(?:\\.\\d+)?)\\s*(' + AI_UNIT_SRC + ')\\b\\s*(?:to|in|into|as|=|->)\\s*(' + AI_UNIT_SRC + ')\\b', 'i');
+  m = l.match(reFwd);
+  if (m) { value = parseFloat(m[1]); from = aiCanonicalUnit(m[2]); to = aiCanonicalUnit(m[3]); }
+  if (!from || !to) {
+    var reRev = new RegExp('how\\s+many\\s+(' + AI_UNIT_SRC + ')\\s+(?:is|are\\s+in|in)\\s+(-?\\d+(?:\\.\\d+)?)\\s*(' + AI_UNIT_SRC + ')', 'i');
+    m = l.match(reRev);
+    if (m) { to = aiCanonicalUnit(m[1]); value = parseFloat(m[2]); from = aiCanonicalUnit(m[3]); }
+  }
+  if (value === null || isNaN(value) || !from || !to) return null;
+  var labels = { km: 'km', mi: 'mi', kg: 'kg', lb: 'lb', c: '°C', f: '°F', cm: 'cm', in: 'in' };
+  var result;
+  if (from === to) { result = value; }
+  else if ((from === 'c' || from === 'f') && (to === 'c' || to === 'f')) {
+    result = (from === 'c') ? value * 9 / 5 + 32 : (value - 32) * 5 / 9;
+  } else {
+    var lengthToM = { km: 1000, mi: 1609.344, cm: 0.01, in: 0.0254 };
+    var massToKg = { kg: 1, lb: 0.45359237 };
+    if (lengthToM[from] && lengthToM[to]) result = value * lengthToM[from] / lengthToM[to];
+    else if (massToKg[from] && massToKg[to]) result = value * massToKg[from] / massToKg[to];
+    else return null;
+  }
+  return { value: value, from: from, to: to, result: result, fromLabel: labels[from], toLabel: labels[to] };
+}
+function aiIsUtilityIntent(text) {
+  var l = String(text || '').toLowerCase().trim();
+  if (aiExtractMathExpression(text)) return true;
+  if (aiParseConversion(text)) return true;
+  if (/\b(what time|current time|time is it|what'?s the time|today'?s date|current date|what date|date today|what day is it|day is it today)\b/.test(l)) return true;
+  return false;
+}
+function aiIsPortfolioQuery(text) {
+  var l = String(text || '').toLowerCase().trim();
+  if (!l) return false;
+  if (/^(hi|hello|hey)\b/.test(l) && l.length < 30) return true;
+  if (/bikash|cloudtaskops|cloud task ops|mandalbikash52012@gmail\.com/.test(l)) return true;
+  if (/incident triage|ai incident/.test(l)) return true;
+  if (/tech stack/.test(l)) return true;
+  if (/\bvault\b/.test(l)) return true;
+  if (/\bservices\b/.test(l) && /\b(offer|provide|provides|show|list)\b/.test(l)) return true;
+  if (/^how do i hire\b/.test(l) || /\b(hire|contact|email)\b.*\b(you|bikash)\b/.test(l)) return true;
+  return false;
+}
+
+/* ---------- OpsPilot free live web knowledge (DuckDuckGo Instant Answer + Wikipedia, $0, no key) ---------- */
+var aiWebCache = {};
+function aiCleanWebQuery(q) {
+  var x = String(q || '').trim().replace(/\s+/g, ' ');
+  x = x.replace(/\?+$/, '').trim();
+  x = x.replace(/^(for|about)\s+/i, '');
+  x = x.replace(/\s+(on\s+(the\s+)?(google|web|wikipedia)|in\s+wikipedia)\s*$/i, '');
+  return x.replace(/\s+/g, ' ').trim() || null;
+}
+function extractExplicitWebQuery(text) {
+  var t = String(text || '').trim();
+  var l = t.toLowerCase();
+  if (/bikash|cloudtaskops|cloud task ops/.test(l)) return null;
+  var m;
+  m = t.match(/^search\s+(?:web|on\s+(?:the\s+)?web|google|on\s+google)\s*[:\-]?\s*(?:for\s+)?(.+)$/i); if (m) return aiCleanWebQuery(m[1]);
+  m = t.match(/^search\s+(?:the\s+)?(?:web|google)\s+(?:for\s+)?(.+)$/i); if (m) return aiCleanWebQuery(m[1]);
+  m = t.match(/^look\s+up\s+(.+)$/i); if (m) return aiCleanWebQuery(m[1]);
+  m = t.match(/^(?:what is|who is|define)\s+(.+)$/i); if (m) return aiCleanWebQuery(m[1]);
+  m = t.match(/^search\s+(?:for\s+)?(.+)$/i); if (m && !/\bvault\b/.test(l)) return aiCleanWebQuery(m[1]);
+  return null;
+}
+function extractGeneralWebQuery(text) {
+  var x = String(text || '').trim();
+  x = x.replace(/^tell me about\s+/i, '');
+  x = x.replace(/^search\s+(?:web\s*[:\-]?\s*|google\s*[:\-]?\s*|for\s+|about\s+)?/i, '');
+  x = x.replace(/^(what is|who is|define|explain)\s+/i, '');
+  return aiCleanWebQuery(x);
+}
+function truncateAiText(text, max) {
+  var t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (t.length <= max) return t;
+  var cut = t.slice(0, max);
+  var sp = cut.lastIndexOf(' ');
+  if (sp > 80) cut = cut.slice(0, sp);
+  return cut.replace(/[\s.,;:]+$/, '') + '…';
+}
+function fetchJsonWithTimeout(url, timeoutMs) {
+  var controller = ('AbortController' in window) ? new AbortController() : null;
+  var ms = timeoutMs || 8000;
+  return new Promise(function (resolve) {
+    var settled = false;
+    var timer = setTimeout(function () { if (!settled) { settled = true; if (controller) { try { controller.abort(); } catch (e) {} } resolve(null); } }, ms);
+    function done(v) { if (!settled) { settled = true; clearTimeout(timer); resolve(v); } }
+    try {
+      fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' }, signal: controller ? controller.signal : undefined }).then(function (res) {
+        if (res && res.ok === false) { done(null); return; }
+        if (res && typeof res.json === 'function') { res.json().then(function (d) { done(d); }, function () { done(null); }); }
+        else if (res && typeof res.text === 'function') { res.text().then(function (tx) { try { done(tx ? JSON.parse(tx) : null); } catch (e) { done(null); } }, function () { done(null); }); }
+        else done(null);
+      }).catch(function () { done(null); });
+    } catch (e) { done(null); }
+  });
+}
+function fetchWebKnowledge(query) {
+  var clean = String(query || '').trim();
+  var googleLink = { href: 'https://www.google.com/search?q=' + encodeURIComponent(clean), label: 'Search on Google →' };
+  function googleOnly() {
+    return { text: 'I couldn\'t reach DuckDuckGo or Wikipedia right now, so here\'s a direct Google search for “' + clean + '”.', link: googleLink };
+  }
+  var ddgUrl = 'https://api.duckduckgo.com/?q=' + encodeURIComponent(clean) + '&format=json&no_html=1&skip_disambig=1';
+  return fetchJsonWithTimeout(ddgUrl, 8000).then(function (ddg) {
+    var summary = '', heading = '', sourceUrl = '';
+    if (ddg) {
+      heading = ddg.Heading || '';
+      summary = ddg.AbstractText || ddg.Answer || ddg.Definition || '';
+      sourceUrl = ddg.AbstractURL || ddg.DefinitionURL || '';
+      if (!summary && ddg.RelatedTopics && ddg.RelatedTopics.length) {
+        var rt = ddg.RelatedTopics[0];
+        summary = rt.Text || '';
+        sourceUrl = sourceUrl || rt.FirstURL || '';
+      }
+    }
+    summary = String(summary || '').replace(/<[^>]*>/g, '').trim();
+    if (summary) {
+      var txt = (heading ? heading + ': ' : '') + truncateAiText(summary, 700);
+      if (sourceUrl) txt += '\nSource (DuckDuckGo Instant Answer): ' + sourceUrl;
+      return { text: txt, link: googleLink };
+    }
+    var wikiUrl = 'https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(clean);
+    return fetchJsonWithTimeout(wikiUrl, 8000).then(function (wiki) {
+      if (wiki && wiki.extract) {
+        var wurl = (wiki.content_urls && wiki.content_urls.desktop && wiki.content_urls.desktop.page) ? wiki.content_urls.desktop.page : 'https://en.wikipedia.org/wiki/' + encodeURIComponent(clean);
+        return { text: (wiki.title || clean) + ': ' + truncateAiText(wiki.extract, 700) + '\nSource (Wikipedia): ' + wurl, link: googleLink };
+      }
+      return googleOnly();
+    });
+  }).catch(function () { return googleOnly(); });
+}
+
+/* Web + Local Engine — grounded in Bikash Mandal / Bikash Labs / CloudTaskOps v2.0.0.
    Returns the reply text, or null when "clear chat" already reset the thread.
    Deterministic commands execute real in-page actions. */
 function localAiReply(raw) {
@@ -1182,7 +1418,7 @@ function localAiReply(raw) {
     return 'Exporting your Bikash Vault backup as JSON — check your downloads for a bikash-vault-backup-YYYY-MM-DD.json file. It contains every vault entry.';
   }
 
-  if (/\bsearch\b/.test(l)) {
+  if (/\bsearch\b/.test(l) && /\bvault\b/.test(l)) {
     var term = extractVaultSearchTerm(text);
     showTab('vault');
     var searchEl = document.getElementById('vaultSearch');
@@ -1218,6 +1454,21 @@ function localAiReply(raw) {
     return 'Opening Bikash Vault — your private, searchable workspace. Say "search vault for …" or "export vault backup" any time.';
   }
 
+  var mathExpr = aiExtractMathExpression(text);
+  if (mathExpr) {
+    try { return 'Calc: ' + mathExpr + ' = ' + formatAiNumber(aiParseMathExpression(mathExpr), 10); }
+    catch (e) { return 'I couldn\'t parse that expression. Try: calc 25 * 14 or calc (1200 + 45) / 3'; }
+  }
+  var conv = aiParseConversion(text);
+  if (conv) return formatAiNumber(conv.value, 4) + ' ' + conv.fromLabel + ' = ' + formatAiNumber(conv.result, 4) + ' ' + conv.toLabel + '.';
+
+  if (/\b(what time|current time|time is it|today'?s date|current date|what date|date today|what day is it|day is it today)\b/.test(l)) {
+    var now = new Date();
+    var tstr = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    var dstr = now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    return 'It\'s ' + tstr + ' — today is ' + dstr + '.';
+  }
+
   if (/^(hi|hello|hey)\b/.test(l) && l.length < 30) return aiGreetingText();
 
   if (/incident|triage/.test(l) || (/\balerts?\b/.test(l) && /ai|triage|incident/.test(l))) {
@@ -1234,7 +1485,10 @@ function localAiReply(raw) {
   if (/176|tests?\b|testing|quality gates?/.test(l)) {
     return 'CloudTaskOps v2.0.0 ships with 176 passing tests (unit, integration and API) plus clean CI/security gates — Trivy, Gitleaks and SBOM checks must pass before anything merges.';
   }
-  if ((/build/.test(l) && /bikash/.test(l)) || /who is bikash|about bikash|bikash labs|portfolio/.test(l)) {
+  if (/who is bikash|about bikash/.test(l)) {
+    return 'Bikash Mandal is an Applied AI & Cloud/DevOps Engineer (Bikash Labs). Flagship: CloudTaskOps v2.0.0 — 176 passing tests, AI Incident Triage, Docker/PostgreSQL, CI/CD with Trivy/Gitleaks/SBOM, Prometheus/Grafana/Loki, Terraform, Kubernetes-ready, zero-cost Render demo. Email: mandalbikash52012@gmail.com';
+  }
+  if ((/build/.test(l) && /bikash/.test(l)) || /bikash labs|portfolio/.test(l)) {
     return 'Bikash Mandal (Bikash Labs) builds production-ready Applied AI, Cloud & DevOps software:\n• CloudTaskOps v2.0.0 — flagship platform with AI Incident Triage, 176 passing tests, Docker/PostgreSQL and full observability\n• GenAI / RAG features, copilots and chatbots with evals and guardrails\n• Backend APIs, CI/CD pipelines and Terraform/Kubernetes-ready infra\nTry "Explain CloudTaskOps v2" or "Show tech stack".';
   }
   if (/tech stack|stack|technolog|tools|framework/.test(l)) {
@@ -1268,7 +1522,7 @@ function fetchAiCloudReply(snapshot) {
     var settled = false;
     var timer = setTimeout(function () {
       if (!settled) { settled = true; if (controller) { try { controller.abort(); } catch (e) {} } reject(new Error('AI proxy timeout')); }
-    }, 8000); /* 8s timeout → fall back to Instant Local Engine */
+    }, 8000); /* 8s timeout → fall back to Web + Local Engine */
     fetch(AI_PROXY_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1314,16 +1568,45 @@ function sendAiMessage(text) {
       appendAiMessage('assistant', reply);
     }, 350);
   }
-  if (aiCloudEnabled() && !aiIsActionIntent(clean)) {
+  function finishWeb(query) {
+    var q = aiCleanWebQuery(query);
+    if (!q) { finishLocal(); return; }
+    var key = q.toLowerCase();
+    function present(result) {
+      setAiTyping(false);
+      setAiStatus(false);
+      var historyText = result.text + (result.link ? '\n' + result.link.label + ' ' + result.link.href : '');
+      aiHistory.push({ role: 'assistant', content: historyText });
+      appendAiMessage('assistant', result.text, result.link);
+    }
+    if (aiWebCache[key]) { present(aiWebCache[key]); return; } /* per-session cache: repeats are instant */
+    fetchWebKnowledge(q).then(function (result) {
+      aiWebCache[key] = result;
+      present(result);
+    }).catch(function () {
+      present({ text: 'I couldn\'t reach live web sources right now, so here\'s a direct Google search for “' + q + '”.', link: { href: 'https://www.google.com/search?q=' + encodeURIComponent(q), label: 'Search on Google →' } });
+    });
+  }
+  function finishLocalOrWeb() {
+    if (aiIsPortfolioQuery(clean)) finishLocal();
+    else {
+      var q = extractGeneralWebQuery(clean);
+      if (q) finishWeb(q); else finishLocal();
+    }
+  }
+  if (aiIsActionIntent(clean) || aiIsUtilityIntent(clean)) { finishLocal(); return; }
+  var explicitWebQuery = extractExplicitWebQuery(clean);
+  if (explicitWebQuery) { finishWeb(explicitWebQuery); return; }
+  if (aiCloudEnabled()) {
     var snapshot = aiHistory.map(function (m) { return { role: m.role, content: m.content }; });
     fetchAiCloudReply(snapshot).then(function (reply) {
       setAiTyping(false);
       setAiStatus(true);
       aiHistory.push({ role: 'assistant', content: reply });
       appendAiMessage('assistant', reply);
-    }).catch(function () { finishLocal(); }); /* timeout / error / rate limit → Instant Local Engine */
+    }).catch(function () { finishLocalOrWeb(); }); /* timeout / error / rate limit → Web + Local Engine */
   } else {
-    finishLocal();
+    finishLocalOrWeb();
   }
 }
 
