@@ -62,6 +62,11 @@
   input:focus, textarea:focus, select:focus { outline:none; }
   .no-scrollbar::-webkit-scrollbar { display:none; }
   .no-scrollbar { scrollbar-width:none; -ms-overflow-style:none; }
+  @keyframes aiPanelIn { from { opacity:0; transform: translateY(10px) scale(.98); } to { opacity:1; transform: translateY(0) scale(1); } }
+  .ai-panel { animation: aiPanelIn .18s ease both; }
+  @keyframes aiBlink { 0%,80%,100% { opacity:.25; transform: translateY(0); } 40% { opacity:1; transform: translateY(-2px); } }
+  .ai-typing-dot { display:inline-block; width:6px; height:6px; border-radius:9999px; background:#10b981; animation: aiBlink 1.2s ease-in-out infinite; }
+  #aiChatMessages { scrollbar-width:thin; scrollbar-color:#a1a1aa transparent; }
 </style>
 </head>
 
@@ -560,6 +565,62 @@
 <!-- Toasts -->
 <div id="toastWrap" class="fixed bottom-4 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-5 z-[70] flex flex-col gap-2 items-center sm:items-end w-[calc(100%-2rem)] sm:w-auto max-w-sm pointer-events-none"></div>
 
+<!-- ================= BIKASH AI CHATBOT ================= -->
+<button type="button" id="aiChatFab" aria-expanded="false" aria-controls="aiChatPanel" onclick="openAiChat()"
+  class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-[80] inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold pl-4 pr-5 py-3 rounded-full shadow-xl shadow-emerald-600/25 text-sm transition active:scale-95">
+  <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4L12 3Zm7 11 .8 2 2.2.6-2.2.6L21 19l-.8-1.8-2.2-.6 2.2-.6L21 14ZM5 16l.7 1.8L7.5 18.4l-1.8.6L5 20.8l-.7-1.8-1.8-.6 1.8-.6L5 16Z"/></svg>
+  <span>Ask Bikash AI</span>
+</button>
+
+<div id="aiChatPanel" role="dialog" aria-label="Bikash AI chat" class="ai-panel hidden fixed z-[80] flex-col bottom-4 right-4 sm:bottom-5 sm:right-5 left-4 sm:left-auto sm:w-[380px] max-w-[380px] mx-auto sm:mx-0 overflow-hidden rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl" style="height:min(640px,calc(100dvh - 2rem))">
+  <div class="flex items-center gap-3 px-4 py-3.5 bg-zinc-900 text-white shrink-0">
+    <span class="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center font-mono font-bold text-xs shrink-0" aria-hidden="true">AI</span>
+    <div class="flex-1 min-w-0">
+      <h3 class="font-bold tracking-tight text-[15px] leading-tight truncate">Bikash AI <span class="font-medium text-zinc-400">· Portfolio &amp; Ops Agent</span></h3>
+      <span id="aiStatusBadge" class="inline-flex items-center gap-1.5 mt-1 text-[11px] font-semibold bg-white/10 border border-white/15 text-zinc-200 px-2 py-0.5 rounded-full">
+        <span id="aiStatusDot" class="w-1.5 h-1.5 rounded-full" style="background:#f59e0b"></span><span id="aiStatusText">Instant Local Engine</span>
+      </span>
+    </div>
+    <button type="button" id="aiClearChat" onclick="clearAiChat()" aria-label="Clear chat" title="Clear chat"
+      class="shrink-0 w-9 h-9 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 7m5 4v6m4-6v6"/></svg>
+    </button>
+    <button type="button" id="aiChatClose" onclick="closeAiChat()" aria-label="Close chat" title="Close chat"
+      class="shrink-0 w-9 h-9 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+
+  <div id="aiChatMessages" class="flex-1 min-h-0 overflow-y-auto bg-zinc-50 dark:bg-zinc-950/60 px-4 py-4 space-y-3" aria-live="polite"></div>
+
+  <div id="aiTyping" class="hidden px-4 py-2 bg-zinc-50 dark:bg-zinc-950/60 shrink-0">
+    <span class="inline-flex items-center gap-2 text-[12px] font-medium text-zinc-500 dark:text-zinc-400">
+      Bikash AI is typing
+      <span class="inline-flex items-center gap-1" aria-hidden="true">
+        <span class="ai-typing-dot"></span><span class="ai-typing-dot" style="animation-delay:.15s"></span><span class="ai-typing-dot" style="animation-delay:.3s"></span>
+      </span>
+    </span>
+  </div>
+
+  <div class="px-3 py-2.5 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shrink-0">
+    <p class="text-[11px] font-bold tracking-widest uppercase text-zinc-400 mb-2 px-1">Quick prompts</p>
+    <div class="flex flex-wrap gap-1.5">
+      <button type="button" class="ai-chip text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition" data-prompt="What does Bikash build?">What does Bikash build?</button>
+      <button type="button" class="ai-chip text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition" data-prompt="Explain CloudTaskOps v2">Explain CloudTaskOps v2</button>
+      <button type="button" class="ai-chip text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition" data-prompt="How do I hire Bikash?">How do I hire Bikash?</button>
+      <button type="button" class="ai-chip text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition" data-prompt="Show tech stack">Show tech stack</button>
+      <button type="button" class="ai-chip text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition" data-prompt="Search Bikash Vault">Search Bikash Vault</button>
+    </div>
+  </div>
+
+  <form id="aiChatForm" class="p-3 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex gap-2 shrink-0" novalidate>
+    <label class="sr-only" for="aiChatInput">Ask Bikash AI</label>
+    <input id="aiChatInput" type="text" autocomplete="off" placeholder="Ask about CloudTaskOps, services, hiring…"
+      class="flex-1 min-w-0 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-3.5 py-2.5 text-base sm:text-sm placeholder:text-zinc-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition">
+    <button type="submit" aria-label="Send message" class="shrink-0 inline-flex items-center justify-center bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition active:scale-95">Send</button>
+  </form>
+</div>
+
 <script>
 /* ============================================================
    Bikash Labs — single-file app logic
@@ -1018,6 +1079,282 @@ function exportVaultJSON() {
   setTimeout(function () { URL.revokeObjectURL(url); }, 800);
   showToast('Vault backup exported (' + vaultState.items.length + ' entries).');
 }
+
+/* ---------- Bikash AI chatbot (Dual-Engine: Cloud proxy → Instant Local) ---------- */
+var aiHistory = [];
+
+function aiCloudEnabled() {
+  return !!AI_PROXY_URL && String(AI_PROXY_URL).trim() !== '' && String(AI_PROXY_URL).indexOf('yourname') === -1;
+}
+function setAiStatus(cloud) {
+  var txt = document.getElementById('aiStatusText');
+  if (txt) txt.textContent = cloud ? 'Cloud AI' : 'Instant Local Engine';
+  var dot = document.getElementById('aiStatusDot');
+  if (dot) dot.style.background = cloud ? '#10b981' : '#f59e0b';
+  var badge = document.getElementById('aiStatusBadge');
+  if (badge) badge.setAttribute('data-mode', cloud ? 'cloud' : 'local');
+}
+function appendAiMessage(role, text) {
+  var wrap = document.getElementById('aiChatMessages');
+  if (!wrap) return;
+  var row = document.createElement('div');
+  row.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+  var bubble = document.createElement('div');
+  bubble.className = role === 'user'
+    ? 'max-w-[85%] bg-emerald-600 text-white rounded-2xl rounded-br-md px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-line shadow-sm'
+    : 'max-w-[85%] bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 rounded-2xl rounded-bl-md px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-line shadow-sm';
+  bubble.textContent = text; /* textContent only — never inject raw HTML from chat/proxy */
+  row.appendChild(bubble);
+  wrap.appendChild(row);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+function aiGreetingText() {
+  return 'Hi, I\'m Bikash AI — Bikash Mandal\'s portfolio & ops agent.\nAsk me about CloudTaskOps v2.0.0, services, the tech stack, or hiring Bikash. I can also switch tabs, search the Vault, open the hire form, and export a Vault backup — try "open projects" or "search vault for CloudTaskOps".';
+}
+function resetAiChat() {
+  aiHistory = [];
+  var wrap = document.getElementById('aiChatMessages');
+  if (wrap) wrap.textContent = '';
+  var greeting = aiGreetingText();
+  aiHistory.push({ role: 'assistant', content: greeting });
+  appendAiMessage('assistant', greeting);
+}
+function clearAiChat() {
+  resetAiChat();
+  setAiStatus(aiCloudEnabled());
+  var inp = document.getElementById('aiChatInput');
+  if (inp) inp.focus({ preventScroll: true });
+}
+function openAiChat() {
+  var panel = document.getElementById('aiChatPanel');
+  var fab = document.getElementById('aiChatFab');
+  if (panel) { panel.classList.remove('hidden'); panel.classList.add('flex'); }
+  if (fab) { fab.classList.add('hidden'); fab.setAttribute('aria-expanded', 'true'); }
+  setAiStatus(aiCloudEnabled());
+  setTimeout(function () {
+    var inp = document.getElementById('aiChatInput');
+    if (inp) inp.focus({ preventScroll: true });
+    var msgs = document.getElementById('aiChatMessages');
+    if (msgs) msgs.scrollTop = msgs.scrollHeight;
+  }, 30);
+}
+function closeAiChat() {
+  var panel = document.getElementById('aiChatPanel');
+  var fab = document.getElementById('aiChatFab');
+  if (panel) { panel.classList.add('hidden'); panel.classList.remove('flex'); }
+  if (fab) { fab.classList.remove('hidden'); fab.setAttribute('aria-expanded', 'false'); fab.focus({ preventScroll: true }); }
+}
+function setAiTyping(show) {
+  var el = document.getElementById('aiTyping');
+  if (!el) return;
+  el.classList.toggle('hidden', !show);
+  if (show) { var msgs = document.getElementById('aiChatMessages'); if (msgs) msgs.scrollTop = msgs.scrollHeight; }
+}
+function aiIsActionIntent(text) {
+  var l = String(text || '').toLowerCase();
+  return /^(clear|reset)(\s+the)?\s+chat\.?$/.test(l.trim())
+    || ((/export|download/.test(l)) && (/backup|json|vault/.test(l)))
+    || /\bsearch\b/.test(l)
+    || /\b(open|show|go to|switch to|take me to)\b.*\b(projects?|services|vault)\b/.test(l)
+    || /\b(open|show|launch|display|bring up)\b.*\b(hire|contact)\b/.test(l);
+}
+function extractVaultSearchTerm(original) {
+  var term = String(original || '')
+    .replace(/^\s*search\b/i, '')
+    .replace(/^\s*(?:the\s+|my\s+|bikash\s+)?vault\b/i, '')
+    .replace(/^\s*(?:for|about|:|-)\s*/i, '')
+    .replace(/\s*(?:in|from)\s+(?:the\s+)?(?:bikash\s+)?vault\s*$/i, '')
+    .trim();
+  return term;
+}
+
+/* Instant Local Engine — grounded in Bikash Mandal / Bikash Labs / CloudTaskOps v2.0.0.
+   Returns the reply text, or null when "clear chat" already reset the thread.
+   Deterministic commands execute real in-page actions. */
+function localAiReply(raw) {
+  var text = String(raw || '');
+  var l = text.toLowerCase().trim();
+
+  if (/^(clear|reset)(\s+the)?\s+chat\.?$/.test(l)) { resetAiChat(); return null; }
+
+  if ((/export|download/.test(l)) && (/backup|json|vault/.test(l))) {
+    exportVaultJSON();
+    return 'Exporting your Bikash Vault backup as JSON — check your downloads for a bikash-vault-backup-YYYY-MM-DD.json file. It contains every vault entry.';
+  }
+
+  if (/\bsearch\b/.test(l)) {
+    var term = extractVaultSearchTerm(text);
+    showTab('vault');
+    var searchEl = document.getElementById('vaultSearch');
+    if (searchEl) searchEl.value = term;
+    vaultState.query = term;
+    vaultState.category = 'All';
+    renderVault();
+    if (!term) {
+      setTimeout(function () { var s = document.getElementById('vaultSearch'); if (s) s.focus({ preventScroll: true }); }, 80);
+      return 'Opening Bikash Vault — live search is ready in the box above. Or ask me to "search vault for CloudTaskOps" and I\'ll filter it for you instantly.';
+    }
+    var matches = filteredVaultItems();
+    if (!matches.length) return 'I searched Bikash Vault for "' + term + '" — no matches. Try "CloudTaskOps", "Certificates" or "Resume", or clear the search box in the Vault tab.';
+    var titles = matches.slice(0, 5).map(function (i) { return i.title; }).join(', ');
+    return 'I searched Bikash Vault for "' + term + '" and found ' + matches.length + ' matching ' + (matches.length === 1 ? 'entry' : 'entries') + ': ' + titles + '. The Vault tab is now filtered — clear the search box there to see everything again.';
+  }
+
+  if (/\b(open|show|launch|display|bring up)\b/.test(l) && /\b(hire|contact)\b/.test(l)) {
+    closeAiChat();
+    openHireModal();
+    return 'Opening the Contact / Hire Me form — add your name, email and project details and it copies a clean inquiry brief. You can also email Bikash at mandalbikash52012@gmail.com.';
+  }
+  if (/\b(open|show|go to|switch to|take me to)\b.*\bprojects?\b/.test(l)) {
+    showTab('projects');
+    return 'Opening the Projects tab — CloudTaskOps v1 & v2.0.0 with its live Render demo and GitHub repo is right there.';
+  }
+  if (/\b(open|show|go to|switch to|take me to)\b.*\bservices\b/.test(l)) {
+    showTab('services');
+    return 'Opening the Services tab — Applied AI & GenAI, Cloud & DevOps, and Backend APIs & Observability, each with an inquiry button.';
+  }
+  if (/\b(open|show|go to|switch to|take me to)\b.*\bvault\b/.test(l)) {
+    showTab('vault');
+    return 'Opening Bikash Vault — your private, searchable workspace. Say "search vault for …" or "export vault backup" any time.';
+  }
+
+  if (/^(hi|hello|hey)\b/.test(l) && l.length < 30) return aiGreetingText();
+
+  if (/incident|triage/.test(l) || (/\balerts?\b/.test(l) && /ai|triage|incident/.test(l))) {
+    return 'AI Incident Triage is a headline feature of CloudTaskOps v2.0.0: it groups related Prometheus alerts, summarises Loki logs, and suggests the likely cause and next action from your runbooks — so on-call triage starts from a diagnosis, not a blank screen.';
+  }
+  if (/cloudtaskops|cloud task ops/.test(l)) {
+    if (/demo|live|render/.test(l)) return 'Live CloudTaskOps demo (zero-cost, on Render): https://cloudtaskops.onrender.com — v2.0.0, no setup needed.';
+    if (/github|source|repo|code/.test(l)) return 'CloudTaskOps source: https://github.com/mandalbikash52012-oss/CloudTaskOps';
+    return 'CloudTaskOps v2.0.0 is Bikash\'s flagship task-operations platform:\n• 176 passing tests\n• AI Incident Triage for faster alert handling\n• FastAPI/Flask + PostgreSQL, Dockerized\n• CI/CD with Trivy, Gitleaks and SBOM supply-chain checks\n• Prometheus, Grafana and Loki observability; Terraform-managed, Kubernetes-ready\n• Live demo: https://cloudtaskops.onrender.com\n• Source: https://github.com/mandalbikash52012-oss/CloudTaskOps';
+  }
+  if (/trivy|gitleaks|sbom|security|secret|vulnerab/.test(l)) {
+    return 'Security is gated on every CI/CD run: Trivy vulnerability scanning, Gitleaks secret detection, and SBOM generation for the full software supply chain — on top of 176 passing tests for CloudTaskOps v2.0.0.';
+  }
+  if (/176|tests?\b|testing|quality gates?/.test(l)) {
+    return 'CloudTaskOps v2.0.0 ships with 176 passing tests (unit, integration and API) plus clean CI/security gates — Trivy, Gitleaks and SBOM checks must pass before anything merges.';
+  }
+  if ((/build/.test(l) && /bikash/.test(l)) || /who is bikash|about bikash|bikash labs|portfolio/.test(l)) {
+    return 'Bikash Mandal (Bikash Labs) builds production-ready Applied AI, Cloud & DevOps software:\n• CloudTaskOps v2.0.0 — flagship platform with AI Incident Triage, 176 passing tests, Docker/PostgreSQL and full observability\n• GenAI / RAG features, copilots and chatbots with evals and guardrails\n• Backend APIs, CI/CD pipelines and Terraform/Kubernetes-ready infra\nTry "Explain CloudTaskOps v2" or "Show tech stack".';
+  }
+  if (/tech stack|stack|technolog|tools|framework/.test(l)) {
+    return 'Core tech stack: Python 3.12+, FastAPI/Flask, PostgreSQL, Docker, GitHub Actions CI/CD, Trivy, Gitleaks, SBOM generation, Prometheus, Grafana, Loki, Terraform, Kubernetes, GenAI/RAG, AWS/GCP and Render.';
+  }
+  if (/hire|hiring|contact|email|work with|freelance|consult|get in touch|reach bikash/.test(l)) {
+    return 'To hire Bikash: email mandalbikash52012@gmail.com, or say "open hire form" and I\'ll open the Contact / Hire Me modal. Share your goals, current stack, timeline and budget — services cover Applied AI & GenAI, Cloud & DevOps, and Backend APIs & Observability.';
+  }
+  if (/service|offer|what can (bikash|you|he) do/.test(l)) {
+    return 'Bikash Labs offers:\n1) Applied AI & GenAI — RAG pipelines, copilots, evaluation & guardrails\n2) Cloud & DevOps — Docker, CI/CD, Terraform, Kubernetes-ready infra, observability stacks\n3) Backend APIs & Observability — FastAPI/PostgreSQL, Prometheus/Grafana/Loki\nSay "open services" to view them, or "open hire form" to start a brief.';
+  }
+  if (/vault/.test(l)) {
+    return 'Bikash Vault is a private workspace in this page for projects, documents, certificates, client work and links — stored locally in your browser (localStorage) and exportable as a JSON backup. Say "go to vault", "search vault for certificates", or "export vault backup".';
+  }
+  if (/demo|live|render/.test(l)) return 'Live CloudTaskOps demo (zero-cost, on Render): https://cloudtaskops.onrender.com';
+  if (/github|repository|source code|\brepo\b/.test(l)) return 'Bikash Mandal on GitHub: https://github.com/mandalbikash52012-oss — CloudTaskOps source: https://github.com/mandalbikash52012-oss/CloudTaskOps';
+  if (/resume|experience|background|career/.test(l)) return 'Bikash Mandal is an Applied AI & Cloud/DevOps Engineer. Flagship: CloudTaskOps v2.0.0 (176 passing tests, AI Incident Triage, Docker/PostgreSQL, CI/CD with Trivy/Gitleaks/SBOM, Prometheus/Grafana/Loki, Terraform, Kubernetes-ready, zero-cost Render demo). Email: mandalbikash52012@gmail.com';
+  if (/price|cost|rates?|budget|how much/.test(l)) return 'Pricing depends on scope — a focused API, GenAI feature or CI/CD setup is quoted after a short brief. Email mandalbikash52012@gmail.com or say "open hire form" and describe the outcome, timeline and budget range.';
+  if (/docker|postgres|postgresql|kubernetes|terraform|prometheus|grafana|loki|database/.test(l)) {
+    return 'Ops stack in production shape: Dockerized FastAPI/Flask services on PostgreSQL, GitHub Actions CI/CD with Trivy + Gitleaks + SBOM, Prometheus metrics, Grafana dashboards, Loki logs, and Terraform-managed, Kubernetes-ready infrastructure.';
+  }
+  if (/\b(ai|genai|rag|llm|chatbot|copilot)\b/.test(l)) {
+    return 'Applied AI work: RAG pipelines over your docs, copilots wired into product workflows, plus evaluation, guardrails, prompt versioning and per-feature cost/latency/quality monitoring. CloudTaskOps v2.0.0\'s AI Incident Triage is a shipped example. Say "open hire form" to scope yours.';
+  }
+  return 'I can help with Bikash Labs and CloudTaskOps v2.0.0 (176 passing tests, AI Incident Triage, Docker/PostgreSQL, CI/CD with Trivy, Gitleaks and SBOM), services, the tech stack, Bikash Vault search, or hiring Bikash at mandalbikash52012@gmail.com.\nTry a quick prompt below — or type "open projects", "search vault for CloudTaskOps", or "export vault backup".';
+}
+
+function fetchAiCloudReply(snapshot) {
+  var controller = ('AbortController' in window) ? new AbortController() : null;
+  return new Promise(function (resolve, reject) {
+    var settled = false;
+    var timer = setTimeout(function () {
+      if (!settled) { settled = true; if (controller) { try { controller.abort(); } catch (e) {} } reject(new Error('AI proxy timeout')); }
+    }, 8000); /* 8s timeout → fall back to Instant Local Engine */
+    fetch(AI_PROXY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: snapshot }),
+      signal: controller ? controller.signal : undefined
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        if (settled) return;
+        settled = true; clearTimeout(timer);
+        if (!res.ok) { reject(new Error('AI proxy ' + res.status)); return; }
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
+        var reply = '';
+        if (data) {
+          reply = data.reply || data.message || data.content || data.response || data.answer || data.text || '';
+          if (!reply && data.choices && data.choices[0]) {
+            var c = data.choices[0];
+            reply = (c.message && c.message.content) || c.text || '';
+          }
+        }
+        if (!reply && txt && txt.trim().charAt(0) !== '{') reply = txt.trim();
+        if (reply) resolve(String(reply)); else reject(new Error('Empty AI proxy reply'));
+      });
+    }).catch(function (err) {
+      if (!settled) { settled = true; clearTimeout(timer); reject(err); }
+    });
+  });
+}
+
+function sendAiMessage(text) {
+  var clean = String(text || '').trim();
+  if (!clean) return;
+  appendAiMessage('user', clean);
+  aiHistory.push({ role: 'user', content: clean });
+  setAiTyping(true);
+  function finishLocal() {
+    setTimeout(function () {
+      var reply = localAiReply(clean);
+      setAiTyping(false);
+      if (reply === null) { setAiStatus(aiCloudEnabled()); return; } /* clear-chat: greeting already re-posted */
+      setAiStatus(false);
+      aiHistory.push({ role: 'assistant', content: reply });
+      appendAiMessage('assistant', reply);
+    }, 350);
+  }
+  if (aiCloudEnabled() && !aiIsActionIntent(clean)) {
+    var snapshot = aiHistory.map(function (m) { return { role: m.role, content: m.content }; });
+    fetchAiCloudReply(snapshot).then(function (reply) {
+      setAiTyping(false);
+      setAiStatus(true);
+      aiHistory.push({ role: 'assistant', content: reply });
+      appendAiMessage('assistant', reply);
+    }).catch(function () { finishLocal(); }); /* timeout / error / rate limit → Instant Local Engine */
+  } else {
+    finishLocal();
+  }
+}
+
+(function initAiChat() {
+  setAiStatus(aiCloudEnabled());
+  resetAiChat();
+  var form = document.getElementById('aiChatForm');
+  if (form) form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var inp = document.getElementById('aiChatInput');
+    if (!inp) return;
+    var value = inp.value;
+    inp.value = '';
+    sendAiMessage(value);
+    inp.focus({ preventScroll: true });
+  });
+  var chips = document.querySelectorAll('.ai-chip');
+  Array.prototype.forEach.call(chips, function (chip) {
+    chip.addEventListener('click', function () {
+      sendAiMessage(chip.getAttribute('data-prompt') || chip.textContent);
+      var inp = document.getElementById('aiChatInput');
+      if (inp) inp.focus({ preventScroll: true });
+    });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      var panel = document.getElementById('aiChatPanel');
+      if (panel && !panel.classList.contains('hidden')) closeAiChat();
+    }
+  });
+})();
 
 /* ============================================================
    OPTIONAL — Firebase Auth + Firestore (disabled sketch)
